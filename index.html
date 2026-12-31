@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0e7490" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Paraty 2027 — Roteiro &amp; Gastos do Casal</title>
+  <title>Acesso Privado — Controle &amp; Roteiro</title>
   <style>
     :root {
       --bg: #f4f7f9;
@@ -341,24 +341,17 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Tela de Desbloqueio -->
+  <!-- Tela de Desbloqueio (neutra — nenhum dado pessoal/roteiro em texto claro no HTML) -->
   <div id="lock-screen" class="container">
     <div class="lock-wrap">
-      <p class="eyebrow">03 a 08/01/2027 • Viagem do Casal</p>
-      <h1 style="margin:6px 0 8px;">Paraty 2027</h1>
+      <p class="eyebrow">Área Privada</p>
+      <h1 style="margin:6px 0 8px;">Acesso Restrito</h1>
       <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">
-        Digite o código do casal para desbloquear o roteiro oficial, saldos e lançador de gastos.
+        Digite o código forte do casal para descriptografar o roteiro e os lançamentos.
       </p>
       <form id="unlock-form" style="display:flex;flex-direction:column;gap:10px;">
-        <div style="text-align:left;">
-          <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;">Quem está acessando neste aparelho?</div>
-          <div class="payer-switch" style="margin-bottom:0;">
-            <button type="button" id="lock-actor-joao" class="payer-btn">👤 Sou o João</button>
-            <button type="button" id="lock-actor-anna" class="payer-btn">💖 Sou a Anna</button>
-          </div>
-        </div>
-        <input id="pin-input" type="password" autocomplete="off" placeholder="Código do casal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
-        <button type="submit" class="btn-primary">Desbloquear Roteiro &amp; Gastos</button>
+        <input id="pin-input" type="password" autocomplete="off" placeholder="Código de acesso do casal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
+        <button type="submit" class="btn-primary">Desbloquear</button>
       </form>
       <p id="unlock-err" style="font-size:12px;color:var(--bad);margin:10px 0 0;display:none;">Código incorreto. Tente novamente.</p>
     </div>
@@ -369,13 +362,13 @@
     <header class="card">
       <div class="top-row">
         <div>
-          <p class="eyebrow">João &amp; Anna • 03 a 08/01/2027 (+ Cláudio 08–10/01)</p>
-          <h1>Paraty 2027 — Roteiro &amp; Gastos</h1>
+          <p class="eyebrow" id="hdr-sub">Controle Privado</p>
+          <h1 id="hdr-title">Roteiro &amp; Gastos</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <div class="who-bar" title="Identifica este aparelho nos logs">
-            <button type="button" class="who-pill" id="hdr-actor-joao">👤 João</button>
-            <button type="button" class="who-pill" id="hdr-actor-anna">💖 Anna</button>
+            <button type="button" class="who-pill" id="hdr-actor-joao">Pessoa 1</button>
+            <button type="button" class="who-pill" id="hdr-actor-anna">Pessoa 2</button>
           </div>
           <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real OFF</span></button>
           <button type="button" class="pill-btn" id="lock-btn">🔒 Sair</button>
@@ -393,25 +386,25 @@
     <!-- ABA 1: GASTOS & CAIXA -->
     <section id="tab-gastos">
       <div class="split-cards">
-        <!-- Caixa do João -->
+        <!-- Caixa 1 -->
         <div class="card" style="margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;">Caixa do João</h2>
-            <span class="badge badge-joao">Comida, Passeios &amp; Gasolina</span>
+            <h2 style="margin:0;" id="lbl-caixa-joao">Caixa 1</h2>
+            <span class="badge badge-joao" id="lbl-badge-joao">Despesas</span>
           </div>
           <div class="kpi-grid">
             <div class="kpi">
-              <div class="kpi-lbl">CC Inter (Livre)</div>
+              <div class="kpi-lbl" id="lbl-cc-name">Conta Principal</div>
               <div class="kpi-val" id="bal-cc">R$ 0,00</div>
-              <div class="kpi-sub">Pós-sinais R$ 78 + R$ 140</div>
+              <div class="kpi-sub" id="lbl-cc-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Porquinho Paraty</div>
+              <div class="kpi-lbl" id="lbl-porq-name">Reserva</div>
               <div class="kpi-val" id="bal-porquinho">R$ 0,00</div>
-              <div class="kpi-sub">Resgate a partir de 04/01</div>
+              <div class="kpi-sub" id="lbl-porq-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Flash Benefícios</div>
+              <div class="kpi-lbl" id="lbl-flash-name">Benefícios</div>
               <div class="kpi-val" id="bal-flash">R$ 0,00</div>
               <div class="kpi-sub">Restaurantes / estrada</div>
             </div>
@@ -423,27 +416,27 @@
           </div>
         </div>
 
-        <!-- Conta da Anna + Visão Geral Casal -->
+        <!-- Caixa 2 + Visão Geral -->
         <div class="card" style="margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;">Anna &amp; Total do Casal</h2>
-            <span class="badge badge-anna">Anna = Pousada (1/2 + 2/2)</span>
+            <h2 style="margin:0;" id="lbl-anna-box">Resumo Geral</h2>
+            <span class="badge badge-anna" id="lbl-badge-anna">Hospedagem</span>
           </div>
           <div class="kpi-grid">
             <div class="kpi">
-              <div class="kpi-lbl">Anna Já Pagou</div>
+              <div class="kpi-lbl" id="lbl-anna-paid-name">Já Pago (2)</div>
               <div class="kpi-val ok-txt" id="sum-anna-paid">R$ 0,00</div>
-              <div class="kpi-sub">Inclui Pousada 1/2</div>
+              <div class="kpi-sub" id="lbl-anna-paid-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Anna Falta Pagar</div>
+              <div class="kpi-lbl" id="lbl-anna-plan-name">Falta Pagar (2)</div>
               <div class="kpi-val warn-txt" id="sum-anna-plan">R$ 0,00</div>
-              <div class="kpi-sub">Pousada 2/2 check-in 03/01</div>
+              <div class="kpi-sub" id="lbl-anna-plan-sub">—</div>
             </div>
             <div class="kpi">
               <div class="kpi-lbl">Casal Já Gastou</div>
               <div class="kpi-val" id="sum-couple-paid">R$ 0,00</div>
-              <div class="kpi-sub" id="sum-couple-paid-sub">Anna + João</div>
+              <div class="kpi-sub" id="sum-couple-paid-sub">—</div>
             </div>
             <div class="kpi">
               <div class="kpi-lbl">Total Viagem (Pago+Prev.)</div>
@@ -463,8 +456,8 @@
 
         <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;">Quem gastou?</label>
         <div class="payer-switch">
-          <button type="button" id="pick-payer-joao" class="payer-btn active-joao">👤 João</button>
-          <button type="button" id="pick-payer-anna" class="payer-btn">💖 Anna</button>
+          <button type="button" id="pick-payer-joao" class="payer-btn active-joao">Pessoa 1</button>
+          <button type="button" id="pick-payer-anna" class="payer-btn">Pessoa 2</button>
         </div>
 
         <form id="tx-form" class="form-grid">
@@ -478,15 +471,7 @@
           </div>
           <div class="field">
             <label for="tx-day">Dia</label>
-            <select id="tx-day">
-              <option value="03/01">03/01 (Dom)</option>
-              <option value="04/01">04/01 (Seg)</option>
-              <option value="05/01">05/01 (Ter)</option>
-              <option value="06/01">06/01 (Qua)</option>
-              <option value="07/01">07/01 (Qui)</option>
-              <option value="08/01">08/01 (Sex)</option>
-              <option value="31/12">Pré-viagem</option>
-            </select>
+            <select id="tx-day"></select>
           </div>
           <div class="field">
             <label for="tx-method">Saiu de onde?</label>
@@ -499,7 +484,7 @@
               <option value="Gasolina">Gasolina</option>
               <option value="Pedágio/Estac.">Pedágio / Estac.</option>
               <option value="Passeios">Passeios</option>
-              <option value="Pousada">Pousada</option>
+              <option value="Hospedagem">Hospedagem</option>
               <option value="Compras">Compras / Mercado</option>
               <option value="Outro">Outro</option>
             </select>
@@ -597,35 +582,18 @@
         </div>
         <div class="field">
           <label for="ed-day">Dia</label>
-          <select id="ed-day">
-            <option value="03/01">03/01 (Dom)</option>
-            <option value="04/01">04/01 (Seg)</option>
-            <option value="05/01">05/01 (Ter)</option>
-            <option value="06/01">06/01 (Qua)</option>
-            <option value="07/01">07/01 (Qui)</option>
-            <option value="08/01">08/01 (Sex)</option>
-            <option value="03–08/01">03–08/01</option>
-            <option value="13/11">13/11</option>
-            <option value="31/12">31/12</option>
-          </select>
+          <select id="ed-day"></select>
         </div>
         <div class="field">
           <label for="ed-payer">Quem pagou?</label>
           <select id="ed-payer">
-            <option value="joao">João</option>
-            <option value="anna">Anna</option>
+            <option value="joao">Pessoa 1</option>
+            <option value="anna">Pessoa 2</option>
           </select>
         </div>
         <div class="field">
           <label for="ed-method">Saiu de onde?</label>
-          <select id="ed-method">
-            <option value="cc">João • CC Inter / Pix</option>
-            <option value="porquinho">João • Porquinho Paraty</option>
-            <option value="flash">João • Flash</option>
-            <option value="joao_outro">João • Dinheiro / Outro</option>
-            <option value="anna">Anna • Cartão / Pix</option>
-            <option value="anna_dinheiro">Anna • Dinheiro / Outro</option>
-          </select>
+          <select id="ed-method"></select>
         </div>
         <div class="field">
           <label for="ed-cat">Tipo de saída</label>
@@ -634,7 +602,7 @@
             <option value="Gasolina">Gasolina</option>
             <option value="Pedágio/Estac.">Pedágio / Estac.</option>
             <option value="Passeios">Passeios</option>
-            <option value="Pousada">Pousada</option>
+            <option value="Pousada">Hospedagem</option>
             <option value="Compras">Compras / Mercado</option>
             <option value="Outro">Outro</option>
           </select>
@@ -670,19 +638,20 @@
   <!-- Modal Tempo Real -->
   <div class="modal-backdrop" id="sync-modal">
     <div class="modal">
-      <h3 style="margin:0 0 8px;">Tempo Real Entre os 2 iPhones (Cloudflare)</h3>
+      <h3 style="margin:0 0 8px;">Tempo Real Entre os 2 Aparelhos (E2EE)</h3>
       <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
-        Já conectado automaticamente ao Cloudflare Worker + KV do casal usando a senha de acesso. Só altere abaixo se quiser trocar de servidor ou PIN.
+        Dados criptografados ponta-a-ponta (AES-256-GCM) antes de enviar para a nuvem + bloqueio automático após 5 erros de PIN.
       </p>
       <div class="field" style="margin-bottom:8px;">
         <label for="cfg-worker">URL do Cloudflare Worker</label>
-        <input id="cfg-worker" type="url" placeholder="https://paraty-sync.joaogabrielpadua.workers.dev" />
+        <input id="cfg-worker" type="url" placeholder="https://..." />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="cfg-pin">PIN do Worker (COUPLE_PIN)</label>
-        <input id="cfg-pin" type="password" placeholder="Seu PIN configurado na Cloudflare" />
+        <label for="cfg-pin">PIN de API do Worker (COUPLE_PIN)</label>
+        <input id="cfg-pin" type="password" placeholder="Cole o PIN forte da Cloudflare (ou use o link #pin=)" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="pill-btn" id="copy-invite-btn">🔗 Link Seguro p/ Casal</button>
         <button type="button" class="pill-btn" id="reset-data-btn">Restaurar Padrão</button>
         <button type="button" class="pill-btn" id="import-json-btn">⬆️ Importar JSON</button>
         <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" style="display:none;" />
@@ -697,123 +666,15 @@
 
   <script>
     const ENCRYPTED_LEDGER = {
-      salt: "Ipmtft2Lpx+DT1mzjiiQwQ==",
-      iv: "RwOpvCO+yxbcayk3",
-      data: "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"
+          "salt": "JdDo1IDNYypKVuwvQVJYGw==",
+          "iv": "eG9QSPBIh2IkRWpd",
+          "data": "FqGyxOLwoFGxnb6MAIeA4QbsIa5r+Oq4NxbJEAp0+kcD5NX+3T/f6bs1rLST/+GSVEQ77wZ13sF3wNWv0eN+rsW9dy55r6QJUwEastnX5b7N9I3to675c32FZ8EzzlzX/E3MoNfDS3BudJ+SFqR3KxUJuafSgehNftnM54ant23SbZCPGp2jckd4u7ME062IXLZOXDMLfnWtpdHrMOCW4nRLkfgBMBvf9ImUcX9YdMUbYMtFCypWVVe0dUxup5+A5o5PgyT+iF9I7EcVX9Hy0zbvNxQ1QZgp3BPWU7J6WVZmn7qx3v5jN3XktA/+D5tPHXScvvHbbbKJzsx3qZ2uhm598ckp0ymHOwLpMrqbUrnEA29Wwy8H1LWgJRooMAmsv5jGBqFtHJII1uhV2YYUNrvNB6Ab09vUyttb1MKvicMX+htzfpbOFlUJJUG6LZ6rIWfxcpiV/yFylJp2n388Pvj3kPnMn2TUsbwHt70MoTI9zT4q6LRTzVI89e3ui95f2LK20u90UibRaKIBCibov/s0OfsqpDvLx24jeCumIzrFuLWQndWj23Vowvfet9nfy9HTHyTExsRHLWBzMU/kcKijhJoHvboyco5XqGovV2D4abuU9+ckxj7tNlA9GlFtDtwMxyS06o3yeYTT2Ed97bNp0fYQEIBWYTCOEpWZFCDXGKz9PUxGMWV33Z4ieC97HbER0QnWACkZELuD0nBmmSJc1wnypNLyRiloo72WTgKEUQkFNVn7ygjVYV6eOBOtnm5MtgUDU74CriXTlfPxEhYBVXn935lTBmMxt9MylIsuNnWMkb40H90vejNkY6Kz85u+kXa3v5IXDDCwIeuJVqRr47xc0X/YNunlRL7E7fMEyULAEvAPs5ckQzro6McO94GbvxmMp8XVVm1cfGHK+h7FT+5gluqWcrSAiuh4WxAyhMiXDy3n77J1hmCqtIV7AWiQGbFglOzP2D9wBOmm/L6gjTCHBkghIeumncdvW/VcYwpsECE12AD6/jAvJuug06z/eXcF+qg0lVlfDATIxg2EmlYNEzCsIfS4VLwe+kk8Ifc/63m1j/aA0ej2eQLNGzHSddIZqT9/1CfNIPaDNWwNjF+tKG6m2Mp8r03JtDT7s6a6tgUKIKv9ssZRz82HH039zbHGzNDpNULJSye+7/t39kaGMB1qaH/0V2uDhGtSHy0AGeu4v5FOnbBqnzEra5Ht3l4vVNMUFMV1B+DkIpbZQjfKYpV5P7OrfRNRGlrCXjsaDQRIBqSHhU2acmDqmsz2pQr0ARDMjZbgxn85aDj//0KUBii7dr+rBnUBwUlFIzxKQSSITHDBdqjxZHg80dQLaHho0tqmBmFq1PjI8FnRYcwKrVgCQgQQWdwk1EZcd7j+rfOFcUM9TEu6Q07C0a/XaVjjjZSfXHSo/3lS6y3w5PoOnmbQcNwxYPNQ/TELm7UOtzyGDSgW94VlJEw3/EjI/hmznB3Ex4twD+XS9wm34ZLMrdN1rOS/owKB/b3FGLC5RL026a9j6uoq03e8DOczNzKoczM78XjB9KpmvoNU/sgvWz7UbBl7B8ta3LWlqfoWw0lSf2/dts2S1PZsgCriecWc01KotV3oOi9OIYZn3I/HEH/Fx1rewQdfOQNnNnmxQDq1ZdAH7K6B8vVZ2P4Q/oPcK/L9JBlkL0Iz6XKJC+5bnJNnqHn12kgwSf2WrjxqO4wviC8tvJ40GtEJy8OSWDA39KH7k2DV1L65taDxeH0Q/zO+Ebmiu3g/XKumu9L5qw9ce34eVSGz84iVVFNRn6RXd0Z2V1YZK8pZsE/qIEl/rw3vEH7V+RxzAZZxDeWoB+4TkS+OG7uzAN1r3QsqnxpToYqFun4M53JqUEOfRtF1nYyf6yBZHLdX2JLBTJZYb8ZZ7jHD+oOB3U4gI7PPN99WFLBcOUOJCrOps2CNFn6U6JUjCpLFrX5Z045mHahqVy4e0cnvQqa7+sp0V40nbl+ouEmCHZxtK5wwh44mcgHlxpYu7fXBf9kL2IdAFvIIb6ardth5GBKnI9fgG/e+Pkus9gs+x9QchZ5HJS69d6n20uLy0iZxvDd+mUHBYi8li6/pvWO2Qdw1w3JlLHDjE+WaDkjN8X8l+yky8Dw4pOOYO46yCfza0U33/AVUFosHtsENj5TpDaWMzR+2X1DE8nNl1l1riDX0oa3tTBXb4GanOk2VzolWafJiSl6J4z9IiydAA1kFwUin4IN3uInuwrSHWGL1inHJl2YYHUjkSCOJDLJadDyU2FJ4K+pZE8MDXAxbPU2KVhqd3ilR4AAMnEGRd0HWYyMyzwcWxnOsAfT4hzkok5c/8drh+kSgtQS5EPkpQk3mYkmyA1nmoEnbCmVrJWfN9fZmWdrFLeL3nbZAg4EqIMxW3Tt25tAjEB4a8iWZhpyt3LcPnoZ2+4jMdahnJ7tBNfui58pgRJmlwHhUnvpu7yqW6avuhvZE2W+NNCrM36rxeq/6/0LmgL/DyjA5m1Y0zzSmJptoMrkefrZyi/gC2blZX1hGlwzCt+nWHO5E8/D6bkMzBhA6STcVB6nKQl7Zfo7qC8XlHlBTAFlGCMAruQ4tvCdecmFWWU5jcNUE1/CHz9t1aegrSlAYNXQZ6/iO2/F/sP3guVS6u7Cj7JNiDFfDV6X1cepLouIEUIhyQ/1vrSqzTDF/48NYyYnC70tM2lkzxLejsj8tEViH5Wxh+8QVSW1UL/OXJrf6ETikBhKJvzaF2l7InTdxpFp2xyckR6CIoo2sj3bF1FLvAV0s9W7wHPtjDCmHJvYjXZ/UD/tIasfAk168X27AhjjHuXgv+1bRudUOWLIA9fvGo0dAy562Mp7+A5JWWxcT8PC71bxRbvQdBPxcxtG1RTx+Wr/GG00X31Nyb8KGrbQzqW/GxAw+aXG9j1ye5iJgCSLJFZAnxi+ANl24yqpu9feIXB8lh+gw2c5PMHN4baKbK7CMcdb6NRF+rzwRNFmQurdTra4tPZN+7EMeLEBFR6k0t5WFvv7kqtpNojI45ISpI+SYdVPMDmRPP/ANJroZ3+fRk1GXHUcrSLKujUxhC+ijhuNk9aPyTKZxWqoR09hWL6xw4+tiGFdEdCi9m0qsgOEFw1iQSG5DFtMdcy0Zwo7+LnM7XeDdUUMyOyOD62Fo+gsZYIvIOYF0bHm4zzpKiIhKhZKFzMBIpoqag6mHbrSsoEY8+G+p4qLorMB3K1u5LIiJPpGH64Pa/dL1BfC8iOdnyu3Ma7tMmF163c3JL1d5dfvr+HXLnK0CrCa7473iZ3+nU6GcxImsxwh402C7pzoFRuZaFiH0M/SR9WbC5Nqi/LG0pA7zkH/jzW7e7aNvEIorcJYBAT0MVGnUShcJmOWAULAecLYovxlSZDu2A3jBVirftUskjvpsQfRgWHFFOMHsQ4EK1naVItpnoo0FPJ9y/SJp2VieIiFq9IqzbNBzGPYgtpIF7dLtMWhdEpVj7gz4B+/vuHo3Z6l0mkrU3lomKo1TXigHU2tpm2ziH1eJN7Rt1aorBheXWpF/GUBIbHVJO6tlwmZj9sBjTk8/1G6Z5kzDhATTnhGwpi0o+zT41GtYBi9spmpfis6zOYA4Dmxdc3rIT/Rc7Fkf1eWkzosFOVbqELHl853UBfAStEq5tvgfz+NRom4hOZJR2xJzZtF5Tj9bg1VzU1/zSxBWTUxnEbK7jSUYc/jYvf/TZ0D8FDyyQ+SkS49f1NuBiriEYs347KobaM5tz2C8MPwrIyX3PlSz/GAFN6OiXfxm0iDYoG9Vt21yrB4y9O4r0WrD1EqQcPzBXEbF5FFXemZFs16Vw/WD+x/QvbTbBCA+4M1cgvULQnwPL63yWfnUuE2Vc9l0R5qGQ9VsOCU3ai8jEOcNB4UsiFfMKg3QsjmCKeG7cxLANjblXBalbRrJKSvJ8oJkaPz568LAY4ZPdo0SOs5BMwMVcfjV2LRjiLZX8dXm0mdaenWjQ3sVav86AAdCUEgVajRwAHvp0OmmNZymbiBuSfmsWc2fgqA0oxCF9ETHb55sSq52BmI/3IFWHnH/lA701ls1rw2w5LcReeZDbSMCnhEqmdfcYjYEajcaDac6L0TIDqWzas+OcaLDtz48BxgoQDsA79CPtCB54lbMK7nY6g6PYC5xFMYYcUi2ZfdH/kPoOZZAoC9/hsg5JLt7qRjz4aiDf8nywSr/v1gYhvEvQxImmXErAdttQg4c6/5xQtiApX4n49OjcAxoLQgQLkYHddwzBnqrDqLmXc50BCW22q5MMJk+ndsW3NaaFYXYw3GZWgr7U7CPLCIm3Jj2HYGS12Ze1ZaGUvm7mLCrqKpiexrnyJiNI5kemeyqeGJL+A7EZ75tuWZgq+9twX5UKvlp7VXm1m47OX5QJsxi6pxvphdGOIUho2U3uylWYGntY9w+e0smNwHQjQWuzFf7+MY9leeEEORNfTkkLR9gJwBvJT0kKPh9G/Ef11crTrl4/0hOVx+P0JHBFqF+fX1+DnKAem1k6S84vhPJ+oDK0D5AowpFFe75qDbn8aLEm4vF3TyMwl/auoeCTZlCsfPTYLLK1sz/ePy0g1HNowOpY5YGnfmhIpdyhHH0wVm+LP1n6nJdGIOhw8nsDyrnfb7Hfg0AZhEp+97lykYF6JA1KBporHScdBTPp0hiCyrbcGN/ymv+0fZO6rrG/wZg86hXtjqUE8lCqDEZGlM5YODTV1rU0kPYSWvJh/YbGW1/QHV8Bq9r05WC3m+XIF1eIy+jAe0lvpag8RFFkiJqFFP6OWRCKCGTXIVoQeigtKASPhf1RBuGtrHwhHYBGBUy03w8v7SGVVuKwvH0o20Oe0wShqqvF0i6leSqLZGo4VlbeNxq4s60Zr1YmRip0C1Y0K8WeW1Mhom0d8h0c2dLiU+KWQBhy3E7SGmLsfL3gV7aLAVIGX6M8O7INtHHbTtxY0cT+gMTgeFMOpuoDWJIhxc6sUn5EcAkbKZE/g96zNOdO6yNwOohQ2PmbqgSxtqZ1DNCaUuk2BB0Fozosh0XOtRHwHRBtV4/hd7lZSKKhongXvpQeh9j0iolxibTIXW0D800aqiUnXsHxBY4ht4fpc0Ez/UiSdx0ohEATwdmIxgH1NQGCfdR4q/ghZGvG9O4hg4Q1HIZuRoq810qAWnEZnDEj8cOeeEk3zSmxsRigy5SQAhn7TRMeUlQhorNsU4hVpW+y/xBVWrXX70hAgKj+lhENrwF0PG0GvR6tQZojL8GbpQ48vOAqOKdRWQNyWSUttbvlR2TRL37sBUf5CyXtyLu/7LaNzz3EXhAm0PJsuEiDGR6tuTw3MCyAt4tVD0mdZjCbekZ1g2D0+WoUXkV3MGuW4hOwKrK8NH7NTb1qWof/PbbzJO8NsSunrkS5JVOOXLhEGS7XMq9MizH9T63im9ijFVtYe5eyQvZr6gjv7Jumrb6WgRBUB5UwIZkpQsHIz5WtF4mZPEexemr+88bmiDBoXr0FuyLCBHV/5xPs9KNvbjRmF1QLFgS/+iE/KGx4kFmq4ruEUAsfyYxQt70lxYnfN+evM/UUoxAgLyWuA4NRnN7spoI4wNLeq5O1nWtGlI/IHQNCae1BPOVBqCnXm5H2ni8qbgB7YdBYVNdXTu2twAZQUfJsbyuoXG66iIAaUGkCjhtuThfGI5faolXJ93/wKaw7pLTsq5n7VU0eUYw6aprO18A+Zb6FAeu3FvOK44Ykz8hJtPeyphlGeHHvlEKnFnePfLRf7si91shEFHSIqStWpctdV4a2NaDqUpZO4SzrEGpHmp4g/YeA4+uK2vrv7t14XworE5jUwWwtieThnDdO0TZLbGLljLNRsa3V2DZ6bjO5Ucz0bP2zkV+u0PdPYCfBBsFlrF0N2TCml832jdxncyMptTIGg0WESm4xds3y5IAscLLHVlB9Q5ldYeiZukFX4wzaTeHWG9zfeAegtVHupp/659l3UCqE/souK7lYesyuLENPfujblnV1BIbhnelDZDCsB4fexrkdrkzGdN0mbJXp+g/qRZwwsG2mr/C6A3VFibL0VTcRp58Pk+FcEZRpdgKmI9abl6klSLj7QX8w/+U4848yoYN9zWh5lTyx0XzW6Savkz6sko9hcCMbMDOJd2IrWG8sxIny8NDaK3O3Ms60CsjT9r7oafx5ewjotPfptA41CGm9x9Gv2AWO0xwBE0iF+ghnAeHj5a7yzZZyXhQGA6fFH+wdungNxFgB1MjVeyoR/QbAJ/p5D+VTOxpVnW87gLEUCEQQKjXPlXBfqJy/YHYps73FQsiCL+V9HgwuiTOtjvSGgwJCWHJOxNPCx+4ok8AllHjMzlvhYE34zegHFjQUHNZmt3yFrTUFx83pxmUYj5AAVanIBVvsXPvfNjnGLupEdFA9ZXKW0O1ShrVX16bSdyyWpXnlABe+en41hq4vgYYCKYiw3cvS/AXWXEEP1PYu3rlgN0PK0f60nK7kw/9o5Zt9nhq037RjAqTKjRUjTReSQvHtNfgBaUHEvtgyMQ3OtXR7itNgo2ccyAF22QWMzEMBow3Ai1v2tdNTEWmrMDN3PKjYBiBqcEIsB5Qmb/TrFpP+1JNBa47EHuLPqN35x3oUwwo9Vqz9q/cVfKluzQmmeXdZa/LRnwEwdro/PaoujbzCfn0lFHvwzLa309Fu1Q+HO1BZyxz5jb10EpxZHd2EUkb6CwMBmwqL/WoIiGhcXDFG1+rIGI6UMWrgiO4p2OCEa2x3ASbr1ic4qpeumsrZKF8og3L5EyP+IGOspGI1yexYJ08nw66Qdz1PxNOpfBwCPbrho5f8xNNi9WawMjQrMFAyGq4NJ+yJq5pLrkQ9UFMugkMQEbhBEL7nclPUIgug27PoKhf9ZMcSXrWxU4nU4zgZSeqfS/3MBoB1cjJ/wKRPBYl5HwuVgb8JKzJ+qsbPI/3z5MgnB1LemGzFJyFWBP66X+KtGLjWSAXn6zYc1NaFRCH3UE1hKEHi1U62DmPb5pcfves77he6I5byPumIQqzxrA96vBOfldZpXcx09AyREPuiTPoUuY4lq95k+hytZLD1Va7tKcQhXrAX92ou7eznWIw6V2V0y2WI44D0humaYT5qWZm+MIOcZvpArFaqo+Ha5gOzPkkKYU6X4G4/sVEpnAENfPdyCywXuCiyLynJUw4WK3X85MXgaPGwb1i2RDLVoosSd7MXRV77osStJ5XLLG/C8EtQtqOQvxlI+RmNwh4XFMrKwKqLSHdFhKHxL7OGuOlOX1o9tRXwTi6uu/FDXp3LRyi/VNbMOaBEcKBBcLgxvxQ7XzJ3JqjmptYVwKC6eSFJ88vREXGr244DqfMgLGswblAElW9hGAUNkxmF70AO3DbGzyeFikKuSy2LgJT6Zzfltx1VFtpLXf7mrEp+k6L4XcYS0cSb9YDtuFryCfk28CXqIWgtJmQrUt6NKldSJhq294X9hYqe6EHqhzGlw+MAxj6ACIBPridtVP/9DGZ0ivKfE2TLDqbSaE7eupQBA4iEDRoYPXLUpHIrcDhqIH6qYo24xwwJYA9AG8p1vAiXIaWxD3f6WBzi2I1yZ6iSmt+pWal4n5Yjz/SqrBuMmWXaRxubEryAevkrNOd+muZnioJZ6HtjoL7TaEh+iCNUEa+EOsoIqJzIrzg6UROHvfoL4Bt1xXPJ/xBcC9Q/WDLK3SWZ+YLnEr3Pf58F+u5cy6MlPQ8iJdNStp3XmxN5XMI4um9FsoTmYyDzEvar9BFZCpVycwePHPtt4sNZG5QELuzJhWJoN4XEfCY/4z0/MFAWXZWUBGKB8ypZYhxdlrFGDvnler23hafGR4hDHEPkkkIAgcrk8V96ZgFMnILw6uVHqa/d4PRdY9Z1eu2L4qDcH17q5+Fdn3jd9IxQSCWXsyExkyLai2f+ayJTbrObmjL6d68UR6935tz1jKIJ232vEDbV+L4KmZmp8Z399bwjSCbZrUZufYoRHeVSxZkRNjB9AFIgZp2tQpitckp5tqPbAH/tJAe6qxDACznqxFZFC/qg4NbPhrC0oV39l+GBdV91dGWYp8AlmMKIkPX75OPijlZPoHVFxQnTYffzWrdjnrvvqJ6D4mch1JFCpe2anuPGHJiQPsQaC998QNZd92/YnmY5Rrw6UUWAKVMPKnoIlHWgEtg3VrnMwqyqwmNrbuDZDm3Q/DJYVK60wmqPDevVGAyJvA3aPHBsyhDs5D9hJ/F77BKuVpvpTa/e+UpmxWQhoyC2kTdxfJDCGTtpX5n8Lge9gAsjNisdA0YqdUSSFYQdfF7QIelE9eA2l1PSCCYhTwCcelfFa8v8xGwA+zQvPJscnHRUeCzAPsSrFsQk+c/UoHGr+/BYk+XRuxL6dbJ+L0h2/RAR1N+oG5eMD3Wp2l0AJ0f8iFvH9uVZfUo2AZq8TkFoCqV9KUy85iXWLT8OSR1ljhsowYR540P/3Nv4R6+fuo0wqJFZvykrjGUJdJahB1UULsvgwjohy5gncgdXdFiEMy5zWHKjkZbqtVFBD5bPghRO3yuFHQnIHYFRKAStw/abNzBFAEQVuGRLSgnDfkO96j2RTv++ShFRzSwI2ZEL1OYGJf9SpyiS7wpJiutMUVYYpzuIktvhRZwtlO3Gw9aZ99iGQoelL7dBYzQJO5W91/jxgxkJ9JqEeKgPAx+qT7WK49ECMNMsyQfRPK6n9y7JpKXN5mcP6KRPIRO/FRVVh3aNr32osNhc40hz1GafdmQao0VxqVk3JKkUXN5SexvtCRt+ruDmIXqw0BoXVE2Z0oH3LPKHzBs0XcIN6Ofc94AjLkIdeTDQHZMnFvpN5TCPFv3qO3ZkHqWVAAjCErXTSDnGtivlvNEHmg+kypQZWEdABHvIQy0E4a60RTHABJaySEMo+VaqE7QAuWBqdci5zJv4xg0yiH3sFhvs/ZGT+MVUmJmvi4iNG2S89d8pPp2X77r5gflVVfb3fKUMkJpPhoOKS3QxIOdXLs+2IhJfaDiAlcsMidvEiilkY8OrNcgzuHZ5F1hXHCY361YKGpkWwYZJSiaawrGbCka4t2Pr/0bEV+8nqi4HjTnZrKJXLtf8OoeIODSyuUrZAbZudJImV+KduhtPd3YraJSRzLnuOH1yDw2c3JQK5FGPxHPqIvRQtIHXCAVWYthEAKp8sVQSvTMTGNDesYU5nhm39pVUkrnkI5OeFeBooLPtU8GTnNftWQ0Ur1CvCmVyjaZj54PRDPvS+023W7/mu6doBODOLUDsMH0IOtGcSp/TUsSYY3LH4ewHota6EilMwfIcxJQIsZzSsPdjel3kebPJPDaLX+r/A9cbMXv0kltAQQcTzkonYhm0mTkW8A3r19/IJ2yJh8g7R7x8ZRv+5UJuKeDx1y9jdhd07ywHT6F/XTUdlb8XRwxxeB7O9JW9Yvhb3511rLaNLBrT0cmkFHpJ2pRRVuy9agjr5tU5LK8Jw4gNjFNgGSdBrdQgqqsGGtrpq4Kum1mrz0NnPXg2xIIBaIG0k3sOLOEvmDIAx0yAaoJqWjIxHn0sIu7GnGgjJ6/uuUaFvDBT3jmuY6zQHtSKIWubfsZrWUf1Pxjcf36kTatfxz43lMzyhelwPIG4T1pdfs1Uv0T9WcoL235MgWk1VFbcfi1vTA3b2gyTFXIk3rOxh7Lgjka6vQGxpZ0YdatNFDwe4hPlfLMr6/4K7hE0ZU+7BtuaTBnUg4dzarKWV0uzfFePN1CHG2xxHfEV+pgyb6ZHTV+7YmbNtv5qm0ISDYjaWAE0uTBe0wzg/8L8Pf725zAWvRPmlOdU6EDJOfJwlSfkVndL6C49NOaKLka67UBCzUXWvXGtEm2x2XRTG/AglJJyPnyDa08TUE6ZnubByiHUyNSgsVbqES7GHpxFt1E38qMMjbkfDb90otpKfVjc/c6Jzd7ExKtv9wM3SGzPb4b+YPEUbq6wuH395njuk7BTkuixL6ffD8HJdayTyLN9iHCmbJDrLwLuTMoFn9Ti83fu9/6fL1qNNgBNEwMCb2+TJySOFQY3kehwtNVYfs06dyzoREauZWvE07lS5/TD/nmOtuv7rpdkLNlSFT5PMzTwmgCyKr1FehvWwIjD7JSydlQ1cY9SkBAfKAjLx5m21dU+EXHJHcI96Lki+bnhShJ0gXDs5JsY1ffdqdwAm4J7SKVmpsEUwJlx8HUycO0Hc/fs8BDu4JMrq+xB4XNuDr19NKFpRKEUXzlgc/YB1RU202hvp+YTJ96pP/2iYhFirmeIDaT2fmEzkzl62/GJ41MEnaEfxpKp9nSNf/k1hWsBfYsBYhRRqU9lzOHqTXSZD1d3q+hxVwF5LSTgHR2uLXPIPoBsPfZ4nqPp0FxCjQ5oOZpBgIeb4PlZyJp2I4bQkPMuROUX276B3Orl6l4AlV0JKHghkakjX6mI+RENTRDn1+c8keSS8BU6wvcBbNPAXtgJkIE6DZL9hwlm9tF42qk0+lcGtE7HiKDIPrPy79xA+zQIohFPYqQ0rez/oQwzodVWmpidpUf1gP6vn+zPvsEtXSgVlHle7pMcn3ee3+vG09riR/OUCrnJZnO531tcFFLt1u3LsGNdbtk9+JXq/SXYZIKCXqsA71mZCMcOu4xaHR4g1bKhPPaW7fXG5hUwU8mG17bRNgxCiH2DN5Oc2QnYWjsBwM69sAqSdexs9Rs8GR+igAHAioxCQasa6NVx5lfjA/uNWyWoXht5UqtU0gQ3Vg4mU3dY8F5iXiMRRUxqAOaDjVqPTFcLOYbuUNSV7PXdzb/vs4/RZPNn8gNB/rnX/ewx1zOsJxCkS6prGH2Q8rYQoKA3D9sGS1R3sgr7ZR1JrL71Q9xnvYL2RafOGWvyLA3seCno2s3FWriY3sc5ihDPGDdvi0woQSsM444GK6sNWunyyUxt8RFe5yXruN7YLSa2vDzRcrLqmh41qaegGFvkzCHk9Yr81tKqwBSuLtzhfnh+FmsWNWzrxpuknsyBY0jrTX4Pbfd/va+mbC/s3jI+EqOcRi7XF2G304AQQTDNZf41vMfVXYGFDZNU8YX9w/euVRODBxkDU4f1UhfXvMRw/yNBxZ/OSWmCPVyy8xsLE1/yge5qE0wIJeAawqav5C8x5xB6wlEEbfpfVdEyZ/G2rcpyTVpDmRhPoF3EFZkYlIwdirKvWg3fdxPIhp4dk2SgO0k4BS/0Hq/mKohPJXHmlsIJxNMzeCOimDr2jOgSECwWSwZVWUo7usJ0uR6M6YsJ14W9zKlJihVreyMHz697XUi4JiRFE+FRTY7/0BEoxCVBW4/XknBrjiMt86/0ZkY0FyhwLd98WEB3lWhZYwM64Ypz3DxnCjkCuv5Pp8y0X07uFyNVBmAQ89efbkHe5VDnZb0schLjVyHcBaSVRfZNfWzJYt3zeg2LmWWQETbRV4Khz6PHh99Y5llLsb3G6TjLF/5mon58IbDDBooOhg8Bfl1Uj9PtAFkji4eK1PWEXj2kf2o8Epj2P5GA+UmaNzSrFbPlM1Zjjz+wjHaL2LdlIh1UFJqP64xv5eor91CxpT2u7Oj4coXymUR94BSh24pIUrJb8RahiFMMw8dyXTnfARLaHEmemCGt+MkH71bYnv+hlBgh4uJQSUBVcbDRcKR4zVJ3OuHxYu/I9/Lfs1/Y9S5mGLz5AqUFKgw5+TcUEECwFKhhBL2h8/AVj0jKkQ1YO52SZN/8TAqZ65FhgxPlS6qGQJ628p6Z6AnCiiAaH2Etn/FygKrR4TP/AqRWxaqkzESnfmlLko+OcywWzvcm+ZH/nC2dMgl9RwMnEVdxdA54IyVMNaX02yZTUXWgyjMvN7ZJZ7Aal2jRUDuHbaNy8GY3oofvK++r92WURnLWhbvZ9AeZBUR0Mkj6B9l4UvcPGxqFx5kgPVWujoeBbSUCA27IOpdDRnUyYj5fuIIqdeBb/O0OZf3sR3YYFwBMkH66LM57BfkOrxpPYXC3rgB0q8lFp5hHQYN3X4YO9EsOFuPlgjUquJZtLwEkkNnyQiGU15HWLOgzneVAvNSx+mfpHZ0uCDAnSkC5GOO1HMVl1lxt8T1ri4JA9rl1jFR9SHC5+7EtyqD+3ExALU6lxNpfpIdorwn2DZroeWWKh3wY4WWLyErVR+feISgEgfZkRGbgf2CwGWTgTfK1g5WWQaF3xmxW3y3eZwIf8vdYFRwWWiRfvgBzXMwhmBWw2hkqyWbNhQY1PC9UWU5mVIGjbbH5A4dCQI5mA3R+slBAQ52aYXzg/zK2sTfccLoUACYGDfbKp4LqTQGjUMAEWLs5ZjCfJDFUcZCULtQ6ySNAu9NX93dOmLw4rPBV6YrG8HB5G6nY3hT51oAGFXqzA=="
     };
 
-    const OFFICIAL_ITINERARY = [
-      {
-        day: "03/01 (Domingo)",
-        badge: "BH → Aparecida → Paraty",
-        badgeClass: "badge-anna",
-        photos: [
-          { src: "./assets/img/praia_pontal.jpg", cap: "Praia do Pontal (chegada 16h)" },
-          { src: "./assets/img/centro_mare_alta.jpg", cap: "Centro Histórico à noite" }
-        ],
-        steps: [
-          { t: "05:00", txt: "Saída de BH (BR-381 Fernão Dias + BR-459 + Dutra; ~530–550 km)." },
-          { t: "12:30", txt: "Almoço em Aparecida. Sair até 13h45–14h00 p/ descer a serra Cunha–Paraty com luz do dia (fecha ~17h30) usando freio motor (D3 / 2 / 1)." },
-          { t: "16:00", txt: "Check-in Pousada Lua Clara (Anna quita 2/2 da pousada), piscina / Praia do Pontal e Centro Histórico." }
-        ],
-        mapUrl: "https://maps.google.com/?q=Pousada+Lua+Clara+Paraty",
-        mapLabel: "📍 Abrir Pousada Lua Clara no Maps"
-      },
-      {
-        day: "04/01 (Segunda-feira)",
-        badge: "Escuna Capitão Gancho ✅ Confirmada",
-        badgeClass: "badge-ok",
-        photos: [
-          { src: "./assets/img/escuna_gancho.jpg", cap: "Escuna Capitão Gancho (Macaw Paraty)" },
-          { src: "./assets/img/brisa_piscina_esmeralda.jpg", cap: "Águas cristalinas da Baía de Paraty" }
-        ],
-        steps: [
-          { t: "07:30", txt: "Acordar." },
-          { t: "08:00", txt: "Café da manhã na pousada (sair ~09:05 p/ chegar cedo conforme orientação do Carlos)." },
-          { t: "09:30", txt: "Estacionamento público da Ilha das Cobras + embarque no finalzinho do Cais (escorregador amarelo)." },
-          { t: "10:30", txt: "Saída Escuna Capitão Gancho (~6h): Praia Vermelha • Ilha Comprida • Ilha dos Cocos • Praia da Lula • Lagoa Azul. Proibido cooler! Saldo a bordo: R$ 182,00." },
-          { t: "20:00", txt: "Centro Histórico (jantar)." }
-        ],
-        mapUrl: "https://maps.app.goo.gl/iwVGtiM6o9SxtgwN8?g_st=awb",
-        mapLabel: "📍 Abrir Estacionamento Ilha das Cobras no Maps"
-      },
-      {
-        day: "05/01 (Terça-feira)",
-        badge: "Barco Privativo Isabelli ✅ Confirmado",
-        badgeClass: "badge-ok",
-        photos: [
-          { src: "./assets/img/isabelli_catalogo.jpg", cap: "Catálogo de praias do Tour Completo (Isabelli)" },
-          { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (parada p/ almoço)" },
-          { src: "./assets/img/ponta_trindade_piscina.jpg", cap: "Piscina Natural da Galheta" }
-        ],
-        steps: [
-          { t: "07:30", txt: "Acordar." },
-          { t: "08:00", txt: "Café da manhã na pousada → sair às 08:40 rumo a Trindade (~25 km, 35–50 min)." },
-          { t: "09:30", txt: "Embarque na Praia dos Ranchos (estacionamento atrás da praia). Cooler liberado + coletes inclusos! Saldo no embarque: R$ 560,00." },
-          { t: "09:30–17:00", txt: "Tour Completo privativo: Galhetas + Piscina Natural • Praia do Sono (almoço) • Antigos (+ Cachoeira) • Antiguinhos • Ponta Negra." },
-          { t: "20:00", txt: "Centro Histórico." }
-        ],
-        mapUrl: "https://maps.google.com/?q=Praia+dos+Ranchos+Trindade+Paraty",
-        mapLabel: "📍 Abrir Praia dos Ranchos (Trindade) no Maps"
-      },
-      {
-        day: "06/01 (Quarta-feira)",
-        badge: "Cachoeiras Paraty-Cunha",
-        badgeClass: "badge-neutral",
-        photos: [
-          { src: "./assets/img/cachoeira_paraty_1.jpg", cap: "Cachoeiras na Estrada Paraty-Cunha" },
-          { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Quedas d'água e poços na Mata Atlântica" }
-        ],
-        steps: [
-          { t: "08:00", txt: "Acordar → 08:30 Café da manhã." },
-          { t: "09:30", txt: "Poço do Inglês (km 4,5) + Cachoeira do Tobogã & Poço do Tarzan (km 8, RJ-165). Entrada R$ 0; levar dinheiro trocado p/ estacionamento (~R$ 5–20)." },
-          { t: "13:17", txt: "Passagem opcional no Cais / Rua da Praia na volta (maré alta 0,97 m)." },
-          { t: "20:00", txt: "Centro Histórico." }
-        ],
-        mapUrl: "https://maps.google.com/?q=Cachoeira+do+Toboga+Paraty",
-        mapLabel: "📍 Abrir Cachoeira do Tobogã / Tarzan no Maps"
-      },
-      {
-        day: "07/01 (Quinta-feira • Lua Nova)",
-        badge: "Maré Alta 14h11 + Dia Livre",
-        badgeClass: "badge-warn",
-        photos: [
-          { src: "./assets/img/centro_mare_alta.jpg", cap: "Maré alta invadindo as ruas de pedra do Centro" },
-          { src: "./assets/img/trindade_cachadaco_trilha.jpg", cap: "Opção grátis de manhã: Trilha do Cachadaço (Trindade)" }
-        ],
-        steps: [
-          { t: "08:30", txt: "Acordar → 09:00 Café da manhã." },
-          { t: "09:45", txt: "Manhã livre gratuita: Praia do Pontal / Jabaquara OU Trindade a pé (Praia do Meio + trilha da Piscina do Cachadaço)." },
-          { t: "13:45–14:45", txt: "CENTRO HISTÓRICO NA MARÉ ALTA! Pico de Lua Nova às 14h11 (1,06 m) — melhor momento para ver o mar entrar nas pedras (usar sandália!)." },
-          { t: "20:00", txt: "Última noite no Centro Histórico + arrumar malas." }
-        ],
-        mapUrl: "https://maps.google.com/?q=Centro+Historico+Paraty",
-        mapLabel: "📍 Abrir Centro Histórico no Maps"
-      },
-      {
-        day: "08/01 (Sexta-feira)",
-        badge: "Paraty → Cláudio/MG",
-        badgeClass: "badge-neutral",
-        photos: [
-          { src: "./assets/img/praia_pontal.jpg", cap: "Manhã de despedida em Paraty" }
-        ],
-        steps: [
-          { t: "08:30", txt: "Café da manhã + última piscina / comprinhas no Centro." },
-          { t: "11:00–12:00", txt: "Check-out na Pousada Lua Clara (preferir sair até 11h p/ dirigir com luz do dia). Trajeto Paraty → Cláudio (~530–540 km, 7h30–8h00)." },
-          { t: "09–10/01", txt: "Fim de semana em Cláudio (hospedagem sem custo; retorno a BH domingo 10/01 às 15h)." }
-        ]
-      }
-    ];
-
-    const TIDES = [
-      { day: "03/01 (Dom)", high: "10h57 (0,77 m)", low: "17h05 (0,22 m)", tip: "Descer serra Cunha–Paraty antes das 17h30." },
-      { day: "04/01 (Seg)", high: "11h43 (0,83 m)", low: "17h53 (0,14 m)", tip: "Escuna Capitão Gancho (chegar 09h30 Ilha das Cobras)." },
-      { day: "05/01 (Ter)", high: "12h26 (0,90 m)", low: "18h47 (0,08 m)", tip: "Barco Isabelli (Praia dos Ranchos, Trindade 09h30)." },
-      { day: "06/01 (Qua)", high: "13h17 (0,97 m)", low: "19h31 (0,03 m)", tip: "Cachoeiras de manhã + passar no Cais ~13h15." },
-      { day: "07/01 (Qui • Lua Nova)", high: "14h11 (1,06 m)", low: "20h04 (0,02 m)", tip: "Pico máximo no Centro Histórico às 14h11!" },
-      { day: "08/01 (Sex)", high: "14h52 (1,15 m)", low: "20h34 (0,05 m)", tip: "Check-out até 12h; volta Paraty → Cláudio/MG." }
-    ];
-
+    let OFFICIAL_ITINERARY = [];
+    let TIDES = [];
+    let GALLERY_DATA = [];
+    let sessionAesKey = null;
     let appState = null; // { balances, expenses, updatedAt }
     let formPayer = "joao";
     let activeTab = "gastos";
@@ -856,8 +717,6 @@
 
     function syncActorUI() {
       const a = getActor();
-      document.getElementById("lock-actor-joao").className = "payer-btn" + (a === "joao" ? " active-joao" : "");
-      document.getElementById("lock-actor-anna").className = "payer-btn" + (a === "anna" ? " active-anna" : "");
       document.getElementById("hdr-actor-joao").className = "who-pill" + (a === "joao" ? " active-joao" : "");
       document.getElementById("hdr-actor-anna").className = "who-pill" + (a === "anna" ? " active-anna" : "");
     }
@@ -897,20 +756,65 @@
       };
     }
 
+    function bytesToB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function deriveCoupleKey(passphrase) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(ENCRYPTED_LEDGER.salt), iterations: 310000, hash: "SHA-256" },
+        keyMat,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptJson(obj) {
+      if (!sessionAesKey) throw new Error("Chave E2EE ausente");
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(JSON.stringify(obj));
+      const buf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, sessionAesKey, plain);
+      return { iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(buf)) };
+    }
+
+    async function decryptJson(blob, keyOverride = null) {
+      const k = keyOverride || sessionAesKey;
+      const buf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(blob.iv) },
+        k,
+        b64ToBytes(blob.data)
+      );
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+
     async function logEvent(eventType, summary, details = "", itemId = "") {
       const { worker, pin } = getSyncConfig();
       if (!worker || !pin) return;
       const c = getClientMeta();
+      let sendSummary = summary;
+      let sendDetails = typeof details === "string" ? details : JSON.stringify(details);
+      if (sessionAesKey) {
+        try {
+          const enc = await encryptJson({ summary: sendSummary, details: sendDetails });
+          sendSummary = "[E2EE]";
+          sendDetails = JSON.stringify({ enc });
+        } catch (e) {}
+      }
       try {
-        await fetch(`${worker}?action=log&room=paraty-jan-2027`, {
+        await fetch(`${worker}?action=log&room=paraty-jan-2027-v2`, {
           method: "POST",
           headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             ...c,
             eventType,
             itemId,
-            summary,
-            details: typeof details === "string" ? details : JSON.stringify(details)
+            summary: sendSummary,
+            details: sendDetails
           })
         });
       } catch (e) {}
@@ -934,21 +838,9 @@
     }
 
     async function decryptLedger(passphrase) {
-      const enc = new TextEncoder();
-      const keyMat = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
-      const key = await crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: b64ToBytes(ENCRYPTED_LEDGER.salt), iterations: 100000, hash: "SHA-256" },
-        keyMat,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["decrypt"]
-      );
-      const plainBuf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: b64ToBytes(ENCRYPTED_LEDGER.iv) },
-        key,
-        b64ToBytes(ENCRYPTED_LEDGER.data)
-      );
-      return JSON.parse(new TextDecoder().decode(plainBuf));
+      const key = await deriveCoupleKey(passphrase);
+      const data = await decryptJson(ENCRYPTED_LEDGER, key);
+      return { key, data };
     }
 
     // Mescla local + remoto por updatedAt (evita perda quando João e Anna lançam juntos)
@@ -967,7 +859,7 @@
 
     function saveState(forceReset = false, auditEvents = []) {
       appState.updatedAt = new Date().toISOString();
-      localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+      localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
       renderExpenses();
       pushCloud(forceReset, auditEvents);
     }
@@ -977,35 +869,81 @@
     function getSyncConfig() {
       return {
         worker: localStorage.getItem("paraty_worker_url") || DEFAULT_WORKER_URL,
-        pin: localStorage.getItem("paraty_worker_pin") || localStorage.getItem("paraty_couple_pass") || ""
+        pin: localStorage.getItem("paraty_worker_pin") || ""
       };
+    }
+
+    async function serializeExpensesForCloud(list) {
+      const out = [];
+      for (const x of (list || [])) {
+        const e2ee = await encryptJson({
+          date: x.date, title: x.title, cat: x.cat, payer: x.payer, method: x.method,
+          amount: x.amount, status: x.status, prePaid: !!x.prePaid, unplanned: !!x.unplanned, note: x.note || ""
+        });
+        out.push({ id: x.id, updatedAt: x.updatedAt || Date.now(), deleted: !!x.deleted, e2ee });
+      }
+      return out;
+    }
+
+    async function hydrateExpensesFromCloud(list) {
+      const out = [];
+      for (const x of (list || [])) {
+        if (!x || !x.id) continue;
+        if (x.e2ee && x.e2ee.data) {
+          try {
+            const plain = await decryptJson(x.e2ee);
+            out.push({ id: x.id, updatedAt: x.updatedAt || 0, deleted: !!x.deleted, ...plain });
+          } catch (e) {}
+        } else {
+          out.push(x);
+        }
+      }
+      return out;
     }
 
     async function pushCloud(forceReset = false, auditEvents = []) {
       const { worker, pin } = getSyncConfig();
-      if (!worker || !pin || !appState) return;
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
+      if (!worker || !pin || !appState || !sessionAesKey) {
+        dot.className = "sync-dot";
+        lbl.textContent = !pin ? "Sem PIN API" : "Tempo Real OFF";
+        return;
+      }
       try {
-        const res = await fetch(`${worker}?room=paraty-jan-2027`, {
+        const balancesCipher = await encryptJson(appState.balances);
+        const encExpenses = await serializeExpensesForCloud(appState.expenses);
+        const encAudit = [];
+        for (const ev of (auditEvents || [])) {
+          const enc = await encryptJson({ summary: ev.summary || "", details: ev.details || "" });
+          encAudit.push({ eventType: ev.eventType, itemId: ev.itemId || "", summary: "[E2EE]", details: JSON.stringify({ enc }) });
+        }
+        const res = await fetch(`${worker}?room=paraty-jan-2027-v2`, {
           method: "PUT",
           headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
-          body: JSON.stringify({ ...appState, reset: forceReset, client: getClientMeta(), auditEvents })
+          body: JSON.stringify({
+            e2eeVersion: 2,
+            balancesCipher,
+            expenses: encExpenses,
+            reset: forceReset,
+            client: getClientMeta(),
+            auditEvents: encAudit
+          })
         });
         if (res.ok) {
           const merged = await res.json();
           if (merged && Array.isArray(merged.expenses)) {
-            appState.expenses = merged.expenses;
+            appState.expenses = await hydrateExpensesFromCloud(merged.expenses);
             appState.updatedAt = merged.updatedAt;
-            localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+            localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
             renderExpenses();
           }
           dot.className = "sync-dot on";
-          lbl.textContent = "Tempo Real ON";
+          lbl.textContent = "Tempo Real ON (E2EE)";
           if (activeTab === "logs") loadLogsTab(true);
         } else {
           dot.className = "sync-dot err";
-          lbl.textContent = "Erro PIN/Worker";
+          lbl.textContent = res.status === 429 ? "Bloqueado 15m" : "Erro PIN API";
         }
       } catch (e) {
         dot.className = "sync-dot err";
@@ -1016,10 +954,10 @@
       const { worker, pin } = getSyncConfig();
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
-      if (!worker || !pin || !appState) {
+      if (!worker || !pin || !appState || !sessionAesKey) {
         dot.className = "sync-dot";
-        lbl.textContent = "Tempo Real OFF";
-        if (!silent) showToast("Configure o Worker Cloudflare em 'Tempo Real'");
+        lbl.textContent = !pin ? "Sem PIN API" : "Tempo Real OFF";
+        if (!silent) showToast("Abra pelo link seguro (#pin=) ou cole o PIN de API em Tempo Real");
         return;
       }
       const nowMs = Date.now();
@@ -1027,7 +965,7 @@
       if (sendPresence) lastPresenceAt = nowMs;
       const c = getClientMeta();
       const q = new URLSearchParams({
-        room: "paraty-jan-2027",
+        room: "paraty-jan-2027-v2",
         actor: c.actor,
         deviceId: c.deviceId,
         platform: c.platform,
@@ -1039,28 +977,29 @@
         const res = await fetch(`${worker}?${q.toString()}`, { headers: buildSyncHeaders(pin), cache: "no-store" });
         if (!res.ok) {
           dot.className = "sync-dot err";
-          lbl.textContent = "Erro PIN/Worker";
-          if (!silent) showToast("Erro de PIN ou Worker");
+          lbl.textContent = res.status === 429 ? "Bloqueado 15m" : "Erro PIN API";
+          if (!silent) showToast(res.status === 429 ? "Bloqueado 15 min por tentativas inválidas" : "PIN de API inválido");
           return;
         }
         const remote = await res.json();
         dot.className = "sync-dot on";
-        lbl.textContent = "Tempo Real ON";
+        lbl.textContent = "Tempo Real ON (E2EE)";
         if (remote && Array.isArray(remote.expenses) && remote.expenses.length > 0) {
+          const remotePlain = await hydrateExpensesFromCloud(remote.expenses);
           const before = JSON.stringify(appState.expenses);
-          appState.expenses = mergeExpenseLists(appState.expenses, remote.expenses);
+          appState.expenses = mergeExpenseLists(appState.expenses, remotePlain);
           const after = JSON.stringify(appState.expenses);
           if (before !== after) {
             appState.updatedAt = remote.updatedAt || new Date().toISOString();
-            localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+            localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
             renderExpenses();
             if (!silent) showToast("Atualizado em tempo real!");
           } else if (!silent) {
             showToast("Tudo sincronizado!");
           }
         } else if (remote && Array.isArray(remote.expenses) && remote.expenses.length === 0) {
-          await pushCloud(false, [{ eventType: "STATE_INIT", summary: "Carga inicial enviada para a nuvem" }]);
-          if (!silent) showToast("Nuvem inicializada!");
+          await pushCloud(false, [{ eventType: "STATE_INIT", summary: "Cofre E2EE inicializado na nuvem" }]);
+          if (!silent) showToast("Nuvem E2EE inicializada!");
         }
         if (activeTab === "logs" && sendPresence) loadLogsTab(true);
       } catch (e) {
@@ -1302,12 +1241,7 @@
 
     function renderGaleria() {
       const el = document.getElementById("tab-galeria");
-      const gallery = [
-        { title: "Escuna Capitão Gancho (04/01)", photos: [{ src: "./assets/img/escuna_gancho.jpg", cap: "Escuna Capitão Gancho — saída 10h30 Cais de Turismo" }, { src: "./assets/img/brisa_piscina_esmeralda.jpg", cap: "Águas verdes da Baía de Paraty" }] },
-        { title: "Trindade — Tour Completo (05/01)", photos: [{ src: "./assets/img/isabelli_catalogo.jpg", cap: "Catálogo 6 praias (Isabelli)" }, { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (parada p/ almoço)" }, { src: "./assets/img/ponta_trindade_piscina.jpg", cap: "Piscina Natural da Galheta" }, { src: "./assets/img/brisa_balanco.jpg", cap: "Águas cristalinas em Trindade" }] },
-        { title: "Cachoeiras Paraty-Cunha (06/01)", photos: [{ src: "./assets/img/cachoeira_paraty_1.jpg", cap: "Cachoeiras e poços na Mata Atlântica" }, { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Quedas d'água naturais" }] },
-        { title: "Centro Histórico & Maré Alta (07/01)", photos: [{ src: "./assets/img/centro_mare_alta.jpg", cap: "Maré alta invadindo as pedras (Lua Nova 14h11)" }, { src: "./assets/img/praia_pontal.jpg", cap: "Praia do Pontal" }, { src: "./assets/img/trindade_cachadaco_peixes.jpg", cap: "Piscina do Cachadaço (opção grátis)" }] }
-      ];
+      const gallery = GALLERY_DATA;
       el.innerHTML = `<div class="grid-2">` + gallery.map((g) => `
         <article class="day-card">
           <div class="carousel">
@@ -1472,7 +1406,22 @@
       try {
         const res = await fetch(`${worker}?${q.toString()}`, { headers: buildSyncHeaders(pin), cache: "no-store" });
         if (res.ok) {
-          logsData = await res.json();
+          const raw = await res.json();
+          if (sessionAesKey && Array.isArray(raw.logs)) {
+            for (const l of raw.logs) {
+              try {
+                if (l.details && l.details.startsWith('{"enc":')) {
+                  const wrapped = JSON.parse(l.details);
+                  if (wrapped && wrapped.enc) {
+                    const plain = await decryptJson(wrapped.enc);
+                    l.summary = plain.summary || l.summary;
+                    l.details = plain.details || "";
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+          logsData = raw;
           renderLogsTab();
           if (!silent) showToast("Logs atualizados!");
         }
@@ -1501,18 +1450,61 @@
       return lines.join("\n");
     }
 
-    async function unlockWithPass(pass) {
-      const baseData = await decryptLedger(pass);
-      localStorage.setItem("paraty_couple_pass", pass);
+    function hydratePrivateUI(baseData) {
+      document.title = "Paraty 2027 — Roteiro & Gastos";
+      document.getElementById("hdr-sub").textContent = baseData.headerSub || "João & Anna • 03 a 08/01/2027";
+      document.getElementById("hdr-title").textContent = "Paraty 2027 — Roteiro & Gastos";
+      document.getElementById("hdr-actor-joao").textContent = "👤 João";
+      document.getElementById("hdr-actor-anna").textContent = "💖 Anna";
+      document.getElementById("pick-payer-joao").textContent = "👤 João";
+      document.getElementById("pick-payer-anna").textContent = "💖 Anna";
+      document.getElementById("lbl-caixa-joao").textContent = "Caixa do João";
+      document.getElementById("lbl-badge-joao").textContent = "Comida, Passeios & Gasolina";
+      document.getElementById("lbl-cc-name").textContent = "CC Inter (Livre)";
+      document.getElementById("lbl-cc-sub").textContent = "Pós-sinais R$ 78 + R$ 140";
+      document.getElementById("lbl-porq-name").textContent = "Porquinho Paraty";
+      document.getElementById("lbl-porq-sub").textContent = "Resgate a partir de 04/01";
+      document.getElementById("lbl-flash-name").textContent = "Flash Benefícios";
+      document.getElementById("lbl-anna-box").textContent = "Anna & Total do Casal";
+      document.getElementById("lbl-badge-anna").textContent = "Anna = Pousada (1/2 + 2/2)";
+      document.getElementById("lbl-anna-paid-name").textContent = "Anna Já Pagou";
+      document.getElementById("lbl-anna-paid-sub").textContent = "Inclui Pousada 1/2";
+      document.getElementById("lbl-anna-plan-name").textContent = "Anna Falta Pagar";
+      document.getElementById("lbl-anna-plan-sub").textContent = "Pousada 2/2 check-in 03/01";
 
-      // Limpa qualquer hash antigo gigante na barra de endereço
-      if (window.location.hash) {
-        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
-      }
+      document.getElementById("tx-day").innerHTML = `
+        <option value="03/01">03/01 (Dom)</option><option value="04/01">04/01 (Seg)</option>
+        <option value="05/01">05/01 (Ter)</option><option value="06/01">06/01 (Qua)</option>
+        <option value="07/01">07/01 (Qui)</option><option value="08/01">08/01 (Sex)</option>
+        <option value="31/12">Pré-viagem</option>`;
+      document.getElementById("ed-day").innerHTML = `
+        <option value="03/01">03/01 (Dom)</option><option value="04/01">04/01 (Seg)</option>
+        <option value="05/01">05/01 (Ter)</option><option value="06/01">06/01 (Qua)</option>
+        <option value="07/01">07/01 (Qui)</option><option value="08/01">08/01 (Sex)</option>
+        <option value="03–08/01">03–08/01</option><option value="13/11">13/11</option><option value="31/12">31/12</option>`;
+      document.getElementById("ed-payer").innerHTML = `<option value="joao">João</option><option value="anna">Anna</option>`;
+      document.getElementById("ed-method").innerHTML = `
+        <option value="cc">João • CC Inter / Pix</option><option value="porquinho">João • Porquinho Paraty</option>
+        <option value="flash">João • Flash</option><option value="joao_outro">João • Dinheiro / Outro</option>
+        <option value="anna">Anna • Cartão / Pix</option><option value="anna_dinheiro">Anna • Dinheiro / Outro</option>`;
+      document.getElementById("tx-cat").querySelector('option[value="Hospedagem"]')?.setAttribute("value", "Pousada");
+      const txPousada = document.getElementById("tx-cat").querySelector('option[value="Pousada"]');
+      if (txPousada) txPousada.textContent = "Pousada";
+      const edPousada = document.getElementById("ed-cat").querySelector('option[value="Pousada"]');
+      if (edPousada) edPousada.textContent = "Pousada";
+    }
+
+    async function unlockWithPass(pass) {
+      const { key, data: baseData } = await decryptLedger(pass);
+      sessionAesKey = key;
+      OFFICIAL_ITINERARY = baseData.itinerary || [];
+      TIDES = baseData.tides || [];
+      GALLERY_DATA = baseData.gallery || [];
+      localStorage.setItem("paraty_couple_pass", pass);
 
       let loaded = null;
       try {
-        const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v3") || "null");
+        const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v4") || "null");
         if (saved && Array.isArray(saved.expenses) && saved.balances) loaded = saved;
       } catch (e) {}
 
@@ -1526,8 +1518,9 @@
       } else {
         appState = loaded;
       }
-      localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+      localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
 
+      hydratePrivateUI(baseData);
       document.getElementById("lock-screen").style.display = "none";
       document.getElementById("app-shell").style.display = "block";
       document.getElementById("dock-bar").style.display = "block";
@@ -1546,8 +1539,6 @@
     }
 
     // Eventos
-    document.getElementById("lock-actor-joao").addEventListener("click", () => setActor("joao", false));
-    document.getElementById("lock-actor-anna").addEventListener("click", () => setActor("anna", false));
     document.getElementById("hdr-actor-joao").addEventListener("click", () => { setActor("joao", true); showToast("Aparelho marcado como João"); });
     document.getElementById("hdr-actor-anna").addEventListener("click", () => { setActor("anna", true); showToast("Aparelho marcado como Anna"); });
 
@@ -1762,9 +1753,20 @@
       if (w) localStorage.setItem("paraty_worker_url", w); else localStorage.removeItem("paraty_worker_url");
       if (p) localStorage.setItem("paraty_worker_pin", p); else localStorage.removeItem("paraty_worker_pin");
       document.getElementById("sync-modal").classList.remove("open");
-      pullCloud(false);
+      pullCloud(false, true);
     });
-    document.getElementById("pull-now-btn").addEventListener("click", () => pullCloud(false));
+    document.getElementById("copy-invite-btn").addEventListener("click", async () => {
+      const { pin } = getSyncConfig();
+      if (!pin) { showToast("Salve o PIN de API primeiro"); return; }
+      const url = window.location.origin + window.location.pathname + "#pin=" + encodeURIComponent(pin);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link seguro copiado!");
+      } catch (e) {
+        prompt("Copie o link seguro:", url);
+      }
+    });
+    document.getElementById("pull-now-btn").addEventListener("click", () => pullCloud(false, true));
 
     document.getElementById("import-json-btn").addEventListener("click", () => {
       document.getElementById("import-json-file").click();
@@ -1795,7 +1797,7 @@
       if (!confirm("Restaurar os gastos iniciais e apagar lançamentos extras?")) return;
       const pass = localStorage.getItem("paraty_couple_pass");
       if (!pass) return;
-      const baseData = await decryptLedger(pass);
+      const { data: baseData } = await decryptLedger(pass);
       const nowTs = Date.now();
       appState = {
         balances: baseData.balances,
@@ -1816,6 +1818,14 @@
 
     (async function init() {
       syncActorUI();
+      if (window.location.hash) {
+        const hp = new URLSearchParams(window.location.hash.slice(1));
+        const pinFromHash = hp.get("pin");
+        const workerFromHash = hp.get("sync");
+        if (pinFromHash) localStorage.setItem("paraty_worker_pin", pinFromHash);
+        if (workerFromHash) localStorage.setItem("paraty_worker_url", workerFromHash);
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+      }
       const params = new URLSearchParams(window.location.search);
       if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
       const savedPass = localStorage.getItem("paraty_couple_pass");

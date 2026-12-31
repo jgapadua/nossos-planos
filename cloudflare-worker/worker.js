@@ -1,5 +1,5 @@
-// Cloudflare Worker (Plano Grátis) com KV + Banco SQL D1 (paraty-db)
-// Sincronização em tempo real + rastreamento de sessões (IP/Cidade/Dispositivo) + auditoria completa.
+// Cloudflare Worker (Plano Grátis) Blindado (E2EE + KV + Banco SQL D1 paraty-db)
+// Hardening: CORS restrito, comparação em tempo constante, rate limit (5 erros = 15 min), zero texto claro na nuvem.
 // Bindings esperados:
 //   - KV Namespace: PARATY_KV
 //   - D1 Database:  PARATY_DB
@@ -16,6 +16,18 @@ function getCorsHeaders(request) {
     "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Couple-Pin, X-Actor, X-Device-Id, X-Device-Platform, X-Current-Tab",
   };
+}
+
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const ab = enc.encode(String(a || ""));
+  const bb = enc.encode(String(b || ""));
+  const maxLen = Math.max(ab.length, bb.length);
+  let diff = ab.length ^ bb.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (ab[i] || 0) ^ (bb[i] || 0);
+  }
+  return diff === 0;
 }
 
 function parseDeviceLabel(ua, platform) {
@@ -108,7 +120,7 @@ async function insertLog(db, client, nowIso, ev) {
       String(ev.tab || client.tab || "").slice(0, 40),
       String(ev.itemId || "").slice(0, 80),
       String(ev.summary || "").slice(0, 300),
-      String(ev.details || "").slice(0, 1500)
+      String(ev.details || "").slice(0, 2500)
     ).run();
   } catch (e) {}
 }
@@ -130,18 +142,19 @@ async function syncExpensesToD1(db, expenses, actor) {
     const batch = [];
     for (const ex of expenses) {
       if (!ex || !ex.id) continue;
+      const isE2ee = Boolean(ex.e2ee && ex.e2ee.data);
       batch.push(stmt.bind(
         String(ex.id),
-        String(ex.date || ""),
-        String(ex.title || ""),
-        String(ex.cat || ""),
-        String(ex.payer || "joao"),
-        String(ex.method || "cc"),
-        Number(ex.amount || 0),
-        String(ex.status || "planned"),
-        ex.prePaid ? 1 : 0,
-        ex.unplanned ? 1 : 0,
-        String(ex.note || ""),
+        isE2ee ? "e2ee" : String(ex.date || ""),
+        isE2ee ? "[E2EE]" : String(ex.title || ""),
+        isE2ee ? "e2ee" : String(ex.cat || ""),
+        isE2ee ? "e2ee" : String(ex.payer || "joao"),
+        isE2ee ? "e2ee" : String(ex.method || "cc"),
+        isE2ee ? 0 : Number(ex.amount || 0),
+        ex.deleted ? "deleted" : (isE2ee ? "e2ee" : String(ex.status || "planned")),
+        isE2ee ? 0 : (ex.prePaid ? 1 : 0),
+        isE2ee ? 0 : (ex.unplanned ? 1 : 0),
+        isE2ee ? JSON.stringify(ex.e2ee) : String(ex.note || ""),
         ex.deleted ? 1 : 0,
         Number(ex.updatedAt || Date.now()),
         String(actor || "")
@@ -157,6 +170,10 @@ export default {
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (!["GET", "PUT", "POST"].includes(request.method)) {
+      return new Response("Method Not Allowed", { status: 405, headers: cors });
     }
 
     const url = new URL(request.url);
@@ -176,24 +193,39 @@ export default {
     const baseClient = extractClient(request, url);
     const rlKey = "rl:" + (baseClient.ip || "unknown");
 
-    const pin = request.headers.get("X-Couple-Pin") || url.searchParams.get("pin") || "";
-    if (pin !== expectedPin) {
-      let tries = 0;
+    // Checa se IP já está em bloqueio de 15 min ANTES de qualquer escrita no D1 (anti-flood)
+    let curTries = 0;
+    try {
+      curTries = Number((await env.PARATY_KV.get(rlKey)) || "0");
+    } catch (e) {}
+
+    if (curTries >= 5) {
+      return new Response(JSON.stringify({ error: "Acesso temporariamente bloqueado. Tente novamente em 15 minutos." }), {
+        status: 429,
+        headers: { ...cors, "Content-Type": "application/json", "Retry-After": "900" },
+      });
+    }
+
+    const pin = request.headers.get("X-Couple-Pin") || "";
+    if (!timingSafeEqualStr(pin, expectedPin)) {
+      const tries = curTries + 1;
       try {
-        tries = Number((await env.PARATY_KV.get(rlKey)) || "0") + 1;
-        await env.PARATY_KV.put(rlKey, String(tries), { expirationTtl: 300 });
+        await env.PARATY_KV.put(rlKey, String(tries), { expirationTtl: 900 });
       } catch (e) {}
 
+      // Grava apenas até o 5º erro (quando atinge o bloqueio) para não causar spam no D1
       await insertLog(env.PARATY_DB, { ...baseClient, actor: "desconhecido" }, nowIso, {
-        eventType: tries >= 15 ? "RATE_LIMIT" : "AUTH_FAIL",
-        summary: "Acesso bloqueado (tentativa #" + tries + " com PIN inválido/ausente)",
-        details: JSON.stringify({ path: url.pathname + url.search, ua: baseClient.ua.slice(0, 120) }),
+        eventType: tries >= 5 ? "RATE_LIMIT" : "AUTH_FAIL",
+        summary: tries >= 5
+          ? "IP bloqueado por 15 min após 5 tentativas inválidas"
+          : ("Acesso bloqueado (tentativa #" + tries + "/5 com PIN inválido/ausente)"),
+        details: JSON.stringify({ path: url.pathname, ua: baseClient.ua.slice(0, 120) }),
       });
 
-      if (tries >= 15) {
-        return new Response(JSON.stringify({ error: "Muitas tentativas. Aguarde 5 minutos." }), {
+      if (tries >= 5) {
+        return new Response(JSON.stringify({ error: "Muitas tentativas. Bloqueado por 15 minutos." }), {
           status: 429,
-          headers: { ...cors, "Content-Type": "application/json" },
+          headers: { ...cors, "Content-Type": "application/json", "Retry-After": "900" },
         });
       }
       return new Response(JSON.stringify({ error: "PIN invalido" }), {
@@ -203,9 +235,8 @@ export default {
     }
 
     const action = url.searchParams.get("action") || "";
-    const key = url.searchParams.get("room") || "paraty-jan-2027";
+    const key = url.searchParams.get("room") || "paraty-jan-2027-v2";
 
-    // Consulta de sessões & auditoria SQL (D1)
     if (request.method === "GET" && action === "logs") {
       if (url.searchParams.get("presence") === "1") {
         await upsertSession(env.PARATY_DB, baseClient, nowIso, false);
@@ -229,19 +260,17 @@ export default {
       });
     }
 
-    // Leitura normal de sincronização (KV rápido; presença opcional no D1)
     if (request.method === "GET") {
       if (url.searchParams.get("presence") === "1") {
         await upsertSession(env.PARATY_DB, baseClient, nowIso, true);
       }
       const raw = await env.PARATY_KV.get(key);
-      return new Response(raw || JSON.stringify({ updatedAt: null, expenses: [] }), {
+      return new Response(raw || JSON.stringify({ updatedAt: null, expenses: [], e2eeVersion: 2 }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
     }
 
-    // Registro dedicado de evento de navegação/abertura/ação no D1
     if (request.method === "POST" && action === "log") {
       const bodyText = await request.text();
       if (bodyText.length > 16384) {
@@ -260,10 +289,9 @@ export default {
       });
     }
 
-    // Merge sem conflito (KV) + espelho SQL e trilha de auditoria (D1)
     if (request.method === "PUT" || request.method === "POST") {
       const bodyText = await request.text();
-      if (bodyText.length > 163840) {
+      if (bodyText.length > 262144) {
         return new Response(JSON.stringify({ error: "Payload muito grande" }), {
           status: 413,
           headers: { ...cors, "Content-Type": "application/json" },
@@ -278,7 +306,9 @@ export default {
       let merged;
       if (incoming.reset || !existing || !Array.isArray(existing.expenses)) {
         merged = {
-          balances: incoming.balances,
+          e2eeVersion: 2,
+          balancesCipher: incoming.balancesCipher || null,
+          balances: incoming.balancesCipher ? null : incoming.balances,
           expenses: incoming.expenses || [],
           updatedAt: nowIso,
         };
@@ -295,7 +325,9 @@ export default {
           }
         }
         merged = {
-          balances: incoming.balances || existing.balances,
+          e2eeVersion: 2,
+          balancesCipher: incoming.balancesCipher || existing.balancesCipher || null,
+          balances: (incoming.balancesCipher || existing.balancesCipher) ? null : (incoming.balances || existing.balances),
           expenses: Array.from(byId.values()),
           updatedAt: nowIso,
         };
@@ -312,7 +344,7 @@ export default {
       } else {
         await insertLog(env.PARATY_DB, client, nowIso, {
           eventType: incoming.reset ? "STATE_RESET" : "SYNC_PUT",
-          summary: incoming.reset ? "Estado inicializado/restaurado na nuvem" : "Sincronização de lançamentos",
+          summary: incoming.reset ? "Estado E2EE inicializado/restaurado" : "Sincronização E2EE",
         });
       }
 
