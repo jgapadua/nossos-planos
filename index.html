@@ -185,6 +185,12 @@
     }
     .payer-btn.active-joao { background: var(--joao-bg); color: var(--joao-ink); border-color: var(--joao-ink); }
     .payer-btn.active-anna { background: var(--anna-bg); color: var(--anna-ink); border-color: var(--anna-ink); }
+    .who-bar { display: inline-flex; gap: 4px; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+    .who-pill { border: none; background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .who-pill.active-joao { background: var(--joao-bg); color: var(--joao-ink); }
+    .who-pill.active-anna { background: var(--anna-bg); color: var(--anna-ink); }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-btn.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-full { grid-column: 1 / -1; }
@@ -344,6 +350,13 @@
         Digite o código do casal para desbloquear o roteiro oficial, saldos e lançador de gastos.
       </p>
       <form id="unlock-form" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="text-align:left;">
+          <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;">Quem está acessando neste aparelho?</div>
+          <div class="payer-switch" style="margin-bottom:0;">
+            <button type="button" id="lock-actor-joao" class="payer-btn">👤 Sou o João</button>
+            <button type="button" id="lock-actor-anna" class="payer-btn">💖 Sou a Anna</button>
+          </div>
+        </div>
         <input id="pin-input" type="password" autocomplete="off" placeholder="Código do casal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
         <button type="submit" class="btn-primary">Desbloquear Roteiro &amp; Gastos</button>
       </form>
@@ -360,6 +373,10 @@
           <h1>Paraty 2027 — Roteiro &amp; Gastos</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div class="who-bar" title="Identifica este aparelho nos logs">
+            <button type="button" class="who-pill" id="hdr-actor-joao">👤 João</button>
+            <button type="button" class="who-pill" id="hdr-actor-anna">💖 Anna</button>
+          </div>
           <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real OFF</span></button>
           <button type="button" class="pill-btn" id="lock-btn">🔒 Sair</button>
         </div>
@@ -370,6 +387,7 @@
       <button type="button" class="tab active" data-tab="gastos">💸 Gastos &amp; Caixa</button>
       <button type="button" class="tab" data-tab="roteiro">📅 Roteiro Oficial</button>
       <button type="button" class="tab" data-tab="galeria">📸 Fotos &amp; Marés</button>
+      <button type="button" class="tab" data-tab="logs">🛰️ Acessos &amp; Logs</button>
     </nav>
 
     <!-- ABA 1: GASTOS & CAIXA -->
@@ -524,6 +542,34 @@
 
     <!-- ABA 3: FOTOS & MARÉS -->
     <section id="tab-galeria" style="display:none;"></section>
+
+    <!-- ABA 4: ACESSOS & LOGS (BANCO SQL D1) -->
+    <section id="tab-logs" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;">Aparelhos &amp; Quem Está Conectado</h2>
+            <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">Banco SQL Cloudflare D1 (`paraty-db`) • IP, Cidade, Provedor e Aba atual</p>
+          </div>
+          <button type="button" class="pill-btn" id="refresh-logs-btn">🔄 Atualizar Logs</button>
+        </div>
+        <div id="sessions-list"><p style="font-size:12px;color:var(--muted);margin:0;">Carregando aparelhos...</p></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Histórico de Acessos, Navegação &amp; Edições</h2>
+          <span class="badge badge-neutral" id="logs-count-badge">0 eventos</span>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="pill-btn filter-btn active" data-lfilter="all">Tudo</button>
+          <button type="button" class="pill-btn filter-btn" data-lfilter="tx">💸 Gastos &amp; Edições</button>
+          <button type="button" class="pill-btn filter-btn" data-lfilter="nav">🧭 Navegação &amp; Abas</button>
+          <button type="button" class="pill-btn filter-btn" data-lfilter="auth">🔐 Acessos &amp; Alertas</button>
+        </div>
+        <div id="activity-logs-list"><p style="font-size:12px;color:var(--muted);margin:0;">Carregando logs...</p></div>
+      </div>
+    </section>
   </div>
 
   <!-- Dock inferior limpo (sem link gigante!) -->
@@ -772,6 +818,103 @@
     let formPayer = "joao";
     let activeTab = "gastos";
     let syncTimer = null;
+    let lastPresenceAt = 0;
+    let logsData = { sessions: [], logs: [], serverNow: null };
+    let logFilter = "all";
+
+    function getDeviceId() {
+      let id = localStorage.getItem("paraty_device_id");
+      if (!id) {
+        id = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem("paraty_device_id", id);
+      }
+      return id;
+    }
+
+    function getDevicePlatform() {
+      const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      return standalone ? "pwa" : "web";
+    }
+
+    function getActor() {
+      return localStorage.getItem("paraty_device_actor") || "desconhecido";
+    }
+
+    function actorName(a) {
+      if (a === "joao") return "👤 João";
+      if (a === "anna") return "💖 Anna";
+      return "❓ Não identificado";
+    }
+
+    function tabLabel(t) {
+      if (t === "gastos") return "💸 Gastos & Caixa";
+      if (t === "roteiro") return "📅 Roteiro Oficial";
+      if (t === "galeria") return "📸 Fotos & Marés";
+      if (t === "logs") return "🛰️ Acessos & Logs";
+      return t || "—";
+    }
+
+    function syncActorUI() {
+      const a = getActor();
+      document.getElementById("lock-actor-joao").className = "payer-btn" + (a === "joao" ? " active-joao" : "");
+      document.getElementById("lock-actor-anna").className = "payer-btn" + (a === "anna" ? " active-anna" : "");
+      document.getElementById("hdr-actor-joao").className = "who-pill" + (a === "joao" ? " active-joao" : "");
+      document.getElementById("hdr-actor-anna").className = "who-pill" + (a === "anna" ? " active-anna" : "");
+    }
+
+    function setActor(who, recordLog = true) {
+      const prev = getActor();
+      localStorage.setItem("paraty_device_actor", who);
+      syncActorUI();
+      if (who === "joao" || who === "anna") {
+        formPayer = who;
+        if (document.getElementById("app-shell").style.display !== "none") updateFormMethods();
+      }
+      if (recordLog && prev !== who && appState) {
+        logEvent("PROFILE_SET", `Aparelho identificado como ${actorName(who)}`, { anterior: prev, novo: who });
+        pullCloud(true, true);
+      }
+    }
+
+    function getClientMeta() {
+      return {
+        actor: getActor(),
+        deviceId: getDeviceId(),
+        platform: getDevicePlatform(),
+        tab: activeTab
+      };
+    }
+
+    function buildSyncHeaders(pin, extra = {}) {
+      const c = getClientMeta();
+      return {
+        "X-Couple-Pin": pin,
+        "X-Actor": c.actor,
+        "X-Device-Id": c.deviceId,
+        "X-Device-Platform": c.platform,
+        "X-Current-Tab": c.tab,
+        ...extra
+      };
+    }
+
+    async function logEvent(eventType, summary, details = "", itemId = "") {
+      const { worker, pin } = getSyncConfig();
+      if (!worker || !pin) return;
+      const c = getClientMeta();
+      try {
+        await fetch(`${worker}?action=log&room=paraty-jan-2027`, {
+          method: "POST",
+          headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            ...c,
+            eventType,
+            itemId,
+            summary,
+            details: typeof details === "string" ? details : JSON.stringify(details)
+          })
+        });
+      } catch (e) {}
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -822,11 +965,11 @@
       return Array.from(map.values());
     }
 
-    function saveState(forceReset = false) {
+    function saveState(forceReset = false, auditEvents = []) {
       appState.updatedAt = new Date().toISOString();
       localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
       renderExpenses();
-      pushCloud(forceReset);
+      pushCloud(forceReset, auditEvents);
     }
 
     const DEFAULT_WORKER_URL = "https://paraty-sync.joaogabrielpadua.workers.dev";
@@ -838,16 +981,16 @@
       };
     }
 
-    async function pushCloud(forceReset = false) {
+    async function pushCloud(forceReset = false, auditEvents = []) {
       const { worker, pin } = getSyncConfig();
       if (!worker || !pin || !appState) return;
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
       try {
-        const res = await fetch(worker, {
+        const res = await fetch(`${worker}?room=paraty-jan-2027`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", "X-Couple-Pin": pin },
-          body: JSON.stringify({ ...appState, reset: forceReset })
+          headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
+          body: JSON.stringify({ ...appState, reset: forceReset, client: getClientMeta(), auditEvents })
         });
         if (res.ok) {
           const merged = await res.json();
@@ -859,6 +1002,7 @@
           }
           dot.className = "sync-dot on";
           lbl.textContent = "Tempo Real ON";
+          if (activeTab === "logs") loadLogsTab(true);
         } else {
           dot.className = "sync-dot err";
           lbl.textContent = "Erro PIN/Worker";
@@ -868,7 +1012,7 @@
       }
     }
 
-    async function pullCloud(silent = true) {
+    async function pullCloud(silent = true, forcePresence = false) {
       const { worker, pin } = getSyncConfig();
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
@@ -878,8 +1022,21 @@
         if (!silent) showToast("Configure o Worker Cloudflare em 'Tempo Real'");
         return;
       }
+      const nowMs = Date.now();
+      const sendPresence = forcePresence || (nowMs - lastPresenceAt >= 20000);
+      if (sendPresence) lastPresenceAt = nowMs;
+      const c = getClientMeta();
+      const q = new URLSearchParams({
+        room: "paraty-jan-2027",
+        actor: c.actor,
+        deviceId: c.deviceId,
+        platform: c.platform,
+        tab: c.tab
+      });
+      if (sendPresence) q.set("presence", "1");
+
       try {
-        const res = await fetch(worker, { headers: { "X-Couple-Pin": pin }, cache: "no-store" });
+        const res = await fetch(`${worker}?${q.toString()}`, { headers: buildSyncHeaders(pin), cache: "no-store" });
         if (!res.ok) {
           dot.className = "sync-dot err";
           lbl.textContent = "Erro PIN/Worker";
@@ -902,10 +1059,10 @@
             showToast("Tudo sincronizado!");
           }
         } else if (remote && Array.isArray(remote.expenses) && remote.expenses.length === 0) {
-          // Primeira carga: envia o estado inicial para o KV sem sobrescrever se houver corrida
-          await pushCloud(false);
+          await pushCloud(false, [{ eventType: "STATE_INIT", summary: "Carga inicial enviada para a nuvem" }]);
           if (!silent) showToast("Nuvem inicializada!");
         }
+        if (activeTab === "logs" && sendPresence) loadLogsTab(true);
       } catch (e) {
         dot.className = "sync-dot err";
         if (!silent) showToast("Sem conexão com o Worker");
@@ -1063,11 +1220,17 @@
           if (raw === null) return;
           const val = parseFloat(raw.replace(/\./g, "").replace(",", "."));
           if (isNaN(val) || val < 0) { showToast("Valor inválido"); return; }
+          const oldVal = item.amount;
           item.amount = val;
           item.status = "paid";
           item.prePaid = false;
           item.updatedAt = Date.now();
-          saveState();
+          saveState(false, [{
+            eventType: "TX_PAY",
+            itemId: item.id,
+            summary: `Quitou previsto: ${item.title} (${fmt(oldVal)} → ${fmt(val)})`,
+            details: JSON.stringify({ metodo: methodLabel(item.method), antes: oldVal, pago: val })
+          }]);
           showToast("Marcado como pago!");
         });
       });
@@ -1083,7 +1246,12 @@
           if (!confirm(`Apagar "${item.title}"?`)) return;
           item.deleted = true;
           item.updatedAt = Date.now();
-          saveState();
+          saveState(false, [{
+            eventType: "TX_DELETE",
+            itemId: item.id,
+            summary: `Apagou lançamento: ${item.title} (${fmt(item.amount)})`,
+            details: JSON.stringify({ pagador: item.payer, conta: methodLabel(item.method), statusAnterior: item.status, data: item.date })
+          }]);
           showToast("Lançamento apagado");
         });
       });
@@ -1172,8 +1340,145 @@
           document.getElementById("lightbox-img").src = s.dataset.src;
           document.getElementById("lightbox-cap").textContent = s.dataset.cap;
           document.getElementById("lightbox-modal").classList.add("open");
+          logEvent("OPEN_LIGHTBOX", `Abriu foto: ${s.dataset.cap}`, { src: s.dataset.src });
         });
       });
+    }
+
+    function fmtBrDateTime(iso) {
+      if (!iso) return "—";
+      try {
+        return new Intl.DateTimeFormat("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+          day: "2-digit", month: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        }).format(new Date(iso));
+      } catch (e) { return iso; }
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function eventBadge(evType) {
+      const map = {
+        TX_CREATE: ["Registrou", "badge-ok"],
+        TX_PAY: ["Pagou previsto", "badge-ok"],
+        TX_EDIT: ["Editou", "badge-warn"],
+        TX_DELETE: ["Apagou", "badge-bad"],
+        NAV_TAB: ["Abriu aba", "badge-neutral"],
+        APP_UNLOCK: ["Entrou no app", "badge-joao"],
+        APP_RESUME: ["Voltou ao app", "badge-neutral"],
+        STATE_INIT: ["Carga inicial", "badge-ok"],
+        PROFILE_SET: ["Identificou aparelho", "badge-anna"],
+        OPEN_LIGHTBOX: ["Viu foto", "badge-neutral"],
+        OPEN_SYNC_MODAL: ["Abriu Tempo Real", "badge-neutral"],
+        COPY_SUMMARY: ["Copiou resumo", "badge-neutral"],
+        EXPORT_JSON: ["Exportou JSON", "badge-neutral"],
+        IMPORT_JSON: ["Importou JSON", "badge-warn"],
+        RESET_DATA: ["Restaurou padrão", "badge-bad"],
+        AUTH_FAIL: ["⚠️ PIN inválido", "badge-bad"],
+        RATE_LIMIT: ["🚨 Rate limit", "badge-bad"]
+      };
+      const pair = map[evType] || [evType || "Evento", "badge-neutral"];
+      return `<span class="badge ${pair[1]}">${esc(pair[0])}</span>`;
+    }
+
+    function renderLogsTab() {
+      const sessEl = document.getElementById("sessions-list");
+      const logsEl = document.getElementById("activity-logs-list");
+      const myDev = getDeviceId();
+      const nowMs = logsData.serverNow ? new Date(logsData.serverNow).getTime() : Date.now();
+
+      if (!logsData.sessions || logsData.sessions.length === 0) {
+        sessEl.innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhuma sessão registrada no banco ainda.</p>`;
+      } else {
+        sessEl.innerHTML = logsData.sessions.map((s) => {
+          const lastMs = s.last_seen_at ? new Date(s.last_seen_at).getTime() : 0;
+          const diffSec = Math.max(0, Math.round((nowMs - lastMs) / 1000));
+          let statusBadge = `<span class="badge badge-neutral">⚪ Visto em ${fmtBrDateTime(s.last_seen_at)}</span>`;
+          if (diffSec <= 35) statusBadge = `<span class="badge badge-ok">🟢 Online agora (${diffSec}s)</span>`;
+          else if (diffSec <= 900) statusBadge = `<span class="badge badge-warn">🟡 Ativo há ${Math.max(1, Math.round(diffSec / 60))} min</span>`;
+          const loc = [s.city, s.region, s.country].filter(Boolean).join("/") || "Local n/d";
+          const whoCls = s.actor === "anna" ? "badge-anna" : (s.actor === "joao" ? "badge-joao" : "badge-neutral");
+          return `
+            <div class="tx-item">
+              <div class="tx-main">
+                <div class="tx-title">
+                  <span class="badge ${whoCls}">${actorName(s.actor)}</span>
+                  ${esc(s.device_label || "Dispositivo")} ${s.device_id === myDev ? `<span class="badge badge-neutral">Este aparelho</span>` : ""}
+                </div>
+                <div class="tx-meta">
+                  ${statusBadge}
+                  <span class="badge badge-neutral">Aba: ${esc(tabLabel(s.last_tab))}</span>
+                </div>
+                <div class="tx-note">
+                  📍 ${esc(loc)} • IP: ${esc(s.ip || "—")} ${s.isp ? `• ${esc(s.isp)}` : ""} • ${s.hits || 1} sinais (desde ${fmtBrDateTime(s.first_seen_at)})
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const txTypes = new Set(["TX_CREATE", "TX_PAY", "TX_EDIT", "TX_DELETE", "IMPORT_JSON", "RESET_DATA", "STATE_INIT"]);
+      const navTypes = new Set(["NAV_TAB", "OPEN_LIGHTBOX", "OPEN_SYNC_MODAL", "COPY_SUMMARY", "EXPORT_JSON"]);
+      const authTypes = new Set(["APP_UNLOCK", "APP_RESUME", "PROFILE_SET", "AUTH_FAIL", "RATE_LIMIT"]);
+      const filtered = (logsData.logs || []).filter((l) => {
+        if (logFilter === "tx") return txTypes.has(l.event_type);
+        if (logFilter === "nav") return navTypes.has(l.event_type);
+        if (logFilter === "auth") return authTypes.has(l.event_type);
+        return true;
+      });
+      document.getElementById("logs-count-badge").textContent = `${filtered.length} eventos`;
+
+      if (filtered.length === 0) {
+        logsEl.innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhum evento neste filtro ainda.</p>`;
+      } else {
+        logsEl.innerHTML = filtered.map((l) => {
+          const loc = [l.city, l.region, l.country].filter(Boolean).join("/") || "Local n/d";
+          const whoCls = l.actor === "anna" ? "badge-anna" : (l.actor === "joao" ? "badge-joao" : "badge-neutral");
+          let det = l.details || "";
+          try {
+            if (det && det.startsWith("{")) {
+              const obj = JSON.parse(det);
+              det = Object.entries(obj).filter(([, v]) => v !== "" && v !== null && v !== undefined)
+                .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" • ");
+            }
+          } catch (e) {}
+          return `
+            <div class="tx-item">
+              <div class="tx-main">
+                <div class="tx-title">${eventBadge(l.event_type)} ${esc(l.summary || "")}</div>
+                ${det ? `<div class="tx-note">${esc(det)}</div>` : ""}
+                <div class="tx-meta">
+                  <span class="badge ${whoCls}">${actorName(l.actor)}</span>
+                  <span class="badge badge-neutral">🕒 ${fmtBrDateTime(l.created_at)}</span>
+                  <span class="badge badge-neutral">${esc(l.device_label || "—")}</span>
+                  <span class="badge badge-neutral">📍 ${esc(loc)} (${esc(l.ip || "—")})</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function loadLogsTab(silent = false) {
+      const { worker, pin } = getSyncConfig();
+      if (!worker || !pin) return;
+      const c = getClientMeta();
+      const q = new URLSearchParams({ action: "logs", limit: "180", presence: "1", actor: c.actor, deviceId: c.deviceId, platform: c.platform, tab: c.tab });
+      try {
+        const res = await fetch(`${worker}?${q.toString()}`, { headers: buildSyncHeaders(pin), cache: "no-store" });
+        if (res.ok) {
+          logsData = await res.json();
+          renderLogsTab();
+          if (!silent) showToast("Logs atualizados!");
+        }
+      } catch (e) {
+        if (!silent) showToast("Erro ao buscar logs");
+      }
     }
 
     function buildSummaryText() {
@@ -1227,16 +1532,25 @@
       document.getElementById("app-shell").style.display = "block";
       document.getElementById("dock-bar").style.display = "block";
 
+      syncActorUI();
+      const savedActor = getActor();
+      if (savedActor === "joao" || savedActor === "anna") formPayer = savedActor;
       updateFormMethods();
       renderExpenses();
       renderRoteiro();
       renderGaleria();
-      pullCloud(true);
+      await pullCloud(true, true);
+      logEvent("APP_UNLOCK", `Abriu e desbloqueou o app na aba ${tabLabel(activeTab)}`, { plataforma: getDevicePlatform() });
       clearInterval(syncTimer);
       syncTimer = setInterval(() => pullCloud(true), 4000);
     }
 
     // Eventos
+    document.getElementById("lock-actor-joao").addEventListener("click", () => setActor("joao", false));
+    document.getElementById("lock-actor-anna").addEventListener("click", () => setActor("anna", false));
+    document.getElementById("hdr-actor-joao").addEventListener("click", () => { setActor("joao", true); showToast("Aparelho marcado como João"); });
+    document.getElementById("hdr-actor-anna").addEventListener("click", () => { setActor("anna", true); showToast("Aparelho marcado como Anna"); });
+
     document.getElementById("unlock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pass = document.getElementById("pin-input").value.trim();
@@ -1255,11 +1569,26 @@
 
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const prevTab = activeTab;
         activeTab = btn.dataset.tab;
         document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
         document.getElementById("tab-gastos").style.display = activeTab === "gastos" ? "block" : "none";
         document.getElementById("tab-roteiro").style.display = activeTab === "roteiro" ? "block" : "none";
         document.getElementById("tab-galeria").style.display = activeTab === "galeria" ? "block" : "none";
+        document.getElementById("tab-logs").style.display = activeTab === "logs" ? "block" : "none";
+        if (prevTab !== activeTab) {
+          logEvent("NAV_TAB", `Acessou aba: ${tabLabel(activeTab)}`, { de: tabLabel(prevTab), para: tabLabel(activeTab) });
+        }
+        if (activeTab === "logs") loadLogsTab(true);
+      });
+    });
+
+    document.getElementById("refresh-logs-btn").addEventListener("click", () => loadLogsTab(false));
+    document.querySelectorAll("[data-lfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        logFilter = btn.dataset.lfilter;
+        document.querySelectorAll("[data-lfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderLogsTab();
       });
     });
 
@@ -1279,18 +1608,21 @@
       const note = document.getElementById("tx-note").value.trim();
       const deductId = document.getElementById("tx-deduct").value;
       const now = Date.now();
+      let deductedTitle = "";
 
       if (deductId) {
         const target = appState.expenses.find((x) => x.id === deductId);
         if (target && target.status === "planned" && !target.deleted) {
+          deductedTitle = `${target.title} (${fmt(target.amount)} → ${fmt(Math.max(0, Number((target.amount - amount).toFixed(2))))})`;
           target.amount = Math.max(0, Number((target.amount - amount).toFixed(2)));
           target.updatedAt = now;
           if (target.amount === 0) target.deleted = true;
         }
       }
 
+      const newId = "tx-" + now + "-" + Math.random().toString(36).slice(2, 6);
       appState.expenses.push({
-        id: "tx-" + now + "-" + Math.random().toString(36).slice(2, 6),
+        id: newId,
         date,
         title,
         cat,
@@ -1308,7 +1640,19 @@
       document.getElementById("tx-title").value = "";
       document.getElementById("tx-amount").value = "";
       document.getElementById("tx-note").value = "";
-      saveState();
+      saveState(false, [{
+        eventType: "TX_CREATE",
+        itemId: newId,
+        summary: `Registrou saída: ${title} (${fmt(amount)})`,
+        details: JSON.stringify({
+          conta: methodLabel(method),
+          categoria: cat,
+          dia: date,
+          tipo: deductId ? "Abatido de previsto" : "Não planejado",
+          abatido: deductedTitle,
+          obs: note
+        })
+      }]);
       showToast("Saída registrada!");
     });
 
@@ -1321,18 +1665,40 @@
       const amount = parseFloat(rawAmt);
       if (isNaN(amount) || amount < 0) { showToast("Valor inválido"); return; }
 
-      item.title = document.getElementById("ed-title").value.trim() || item.title;
+      const newTitle = document.getElementById("ed-title").value.trim() || item.title;
+      const newDay = document.getElementById("ed-day").value;
+      const newPayer = document.getElementById("ed-payer").value;
+      const newMethod = document.getElementById("ed-method").value;
+      const newCat = document.getElementById("ed-cat").value;
+      const newUnplanned = document.getElementById("ed-unplanned").value === "true";
+      const newNote = document.getElementById("ed-note").value.trim();
+
+      const changes = [];
+      if (item.title !== newTitle) changes.push(`Descrição: "${item.title}" → "${newTitle}"`);
+      if (Number(item.amount) !== amount) changes.push(`Valor: ${fmt(item.amount)} → ${fmt(amount)}`);
+      if (item.date !== newDay) changes.push(`Dia: ${item.date} → ${newDay}`);
+      if (item.method !== newMethod) changes.push(`Conta: ${methodLabel(item.method)} → ${methodLabel(newMethod)}`);
+      if (item.cat !== newCat) changes.push(`Tipo: ${item.cat} → ${newCat}`);
+      if (Boolean(item.unplanned) !== newUnplanned) changes.push(`Extra: ${item.unplanned ? "Sim" : "Não"} → ${newUnplanned ? "Sim" : "Não"}`);
+      if ((item.note || "") !== newNote) changes.push(`Obs: "${item.note || "-"}" → "${newNote || "-"}"`);
+
+      item.title = newTitle;
       item.amount = amount;
-      item.date = document.getElementById("ed-day").value;
-      item.payer = document.getElementById("ed-payer").value;
-      item.method = document.getElementById("ed-method").value;
-      item.cat = document.getElementById("ed-cat").value;
-      item.unplanned = document.getElementById("ed-unplanned").value === "true";
-      item.note = document.getElementById("ed-note").value.trim();
+      item.date = newDay;
+      item.payer = newPayer;
+      item.method = newMethod;
+      item.cat = newCat;
+      item.unplanned = newUnplanned;
+      item.note = newNote;
       item.updatedAt = Date.now();
 
       document.getElementById("edit-modal").classList.remove("open");
-      saveState();
+      saveState(false, [{
+        eventType: "TX_EDIT",
+        itemId: item.id,
+        summary: `Editou: ${item.title}${changes.length ? " • " + changes.join(" | ") : ""}`,
+        details: changes.join(" | ")
+      }]);
       showToast("Alteração salva!");
     });
 
@@ -1347,10 +1713,11 @@
       if (e.target.id === "lightbox-modal") e.target.classList.remove("open");
     });
 
-    document.getElementById("sync-now-dock-btn").addEventListener("click", () => pullCloud(false));
+    document.getElementById("sync-now-dock-btn").addEventListener("click", () => pullCloud(false, true));
 
     document.getElementById("copy-ai-btn").addEventListener("click", async () => {
       const txt = buildSummaryText();
+      logEvent("COPY_SUMMARY", "Copiou resumo para WhatsApp/IA");
       try {
         await navigator.clipboard.writeText(txt);
         showToast("Resumo copiado!");
@@ -1362,6 +1729,7 @@
     document.getElementById("export-json-btn").addEventListener("click", async () => {
       const payload = JSON.stringify({ ...appState, resumo: computeTotals() }, null, 2);
       const name = "paraty_gastos_casal.json";
+      logEvent("EXPORT_JSON", "Exportou backup JSON dos gastos");
       try {
         const file = new File([payload], name, { type: "application/json" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1383,6 +1751,7 @@
       document.getElementById("cfg-worker").value = cfg.worker;
       document.getElementById("cfg-pin").value = cfg.pin;
       document.getElementById("sync-modal").classList.add("open");
+      logEvent("OPEN_SYNC_MODAL", "Abriu configurações de Tempo Real");
     });
     document.getElementById("close-sync-btn").addEventListener("click", () => {
       document.getElementById("sync-modal").classList.remove("open");
@@ -1409,7 +1778,7 @@
           const parsed = JSON.parse(r.result);
           if (parsed && Array.isArray(parsed.expenses) && parsed.balances) {
             appState = { balances: parsed.balances, expenses: parsed.expenses, updatedAt: new Date().toISOString() };
-            saveState(true);
+            saveState(true, [{ eventType: "IMPORT_JSON", summary: "Importou backup JSON manualmente" }]);
             document.getElementById("sync-modal").classList.remove("open");
             showToast("JSON importado!");
           } else {
@@ -1433,16 +1802,20 @@
         expenses: baseData.expenses.map((x, idx) => ({ ...x, updatedAt: nowTs + idx, unplanned: false, deleted: false, note: "" })),
         updatedAt: new Date().toISOString()
       };
-      saveState(true);
+      saveState(true, [{ eventType: "RESET_DATA", summary: "Restaurou gastos iniciais padrão" }]);
       document.getElementById("sync-modal").classList.remove("open");
       showToast("Dados restaurados!");
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && appState) pullCloud(true);
+      if (!document.hidden && appState) {
+        pullCloud(true, true);
+        logEvent("APP_RESUME", `Voltou para o app na aba ${tabLabel(activeTab)}`);
+      }
     });
 
     (async function init() {
+      syncActorUI();
       const params = new URLSearchParams(window.location.search);
       if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
       const savedPass = localStorage.getItem("paraty_couple_pass");
