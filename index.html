@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0e7490" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Paraty 2027 — Passeios do Casal</title>
+  <title>Paraty 2027 — Roteiro &amp; Gastos do Casal</title>
   <style>
     :root {
       --bg: #f4f7f9;
@@ -21,7 +21,6 @@
       --border: #dbe4ea;
       --primary: #0e7490;
       --primary-ink: #ffffff;
-      --accent: #0f766e;
       --ok: #15803d;
       --ok-bg: #dcfce7;
       --warn: #b45309;
@@ -44,7 +43,6 @@
         --border: #253646;
         --primary: #06b6d4;
         --primary-ink: #082f49;
-        --accent: #2dd4bf;
         --ok: #4ade80;
         --ok-bg: rgba(21, 128, 61, 0.22);
         --warn: #fbbf24;
@@ -68,7 +66,7 @@
       line-height: 1.45;
     }
     .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
-    header.top-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -76,10 +74,21 @@
       box-shadow: var(--shadow);
       margin-bottom: 12px;
     }
-    .top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .eyebrow { font-size: 12px; color: var(--muted); font-weight: 600; margin: 0; }
+    .lock-wrap {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
     h1 { font-size: 20px; margin: 2px 0 0; line-height: 1.2; }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    h3 { font-size: 14px; margin: 0 0 4px; }
+    .eyebrow { font-size: 12px; color: var(--muted); font-weight: 600; margin: 0; }
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .pill-btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -90,55 +99,19 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
     .sync-dot.on { background: var(--ok); }
     .sync-dot.err { background: var(--bad); }
-
-    .who-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .segmented {
-      display: inline-flex;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .segmented button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .segmented button.active-joao { background: var(--joao-bg); color: var(--joao-ink); }
-    .segmented button.active-anna { background: var(--anna-bg); color: var(--anna-ink); }
-
-    .budget-box {
-      margin-top: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .budget-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; flex-wrap: wrap; }
-    .progress-track { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease, background 0.2s ease; }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; text-align: center; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
-    .kpi-label { font-size: 11px; color: var(--muted); }
-    .kpi-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .tabs {
       display: flex;
@@ -156,232 +129,170 @@
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 8px 13px;
+      padding: 8px 14px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .tab.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
-    .filter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: var(--muted);
-      flex-wrap: wrap;
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
     }
-    .filter-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .ok-txt { color: var(--ok); }
+    .warn-txt { color: var(--warn); }
+    .bad-txt { color: var(--bad); }
 
-    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 740px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .split-cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 680px) { .split-cards { grid-template-columns: 1fr 1fr; } }
 
-    .card {
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .badge-joao { background: var(--joao-bg); color: var(--joao-ink); }
+    .badge-anna { background: var(--anna-bg); color: var(--anna-ink); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-neutral { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .tx-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tx-main { min-width: 0; flex: 1; }
+    .tx-title { font-size: 13px; font-weight: 700; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tx-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+
+    /* Roteiro & Fotos */
+    .day-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
+      margin-bottom: 12px;
     }
+    .day-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .day-body { padding: 12px 14px; font-size: 13px; space-y: 8px; }
+    .timeline-row { padding: 5px 0; border-bottom: 1px dashed var(--border); }
+    .timeline-row:last-child { border-bottom: none; }
+    .time-chip { font-weight: 800; color: var(--primary); margin-right: 6px; font-variant-numeric: tabular-nums; }
 
-    /* Carrossel de fotos com swipe nativo no iPhone */
-    .carousel-wrap { position: relative; background: var(--surface-alt); }
     .carousel {
       display: flex;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      background: var(--surface-alt);
     }
     .carousel::-webkit-scrollbar { display: none; }
     .slide {
       flex: 0 0 100%;
       scroll-snap-align: start;
       position: relative;
-      height: 220px;
+      height: 210px;
       cursor: zoom-in;
     }
-    .slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide-cap {
       position: absolute;
       left: 8px;
       bottom: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
+      background: rgba(15, 23, 42, 0.74);
+      color: #fff;
       font-size: 12px;
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 8px;
-      backdrop-filter: blur(4px);
     }
     .photo-count {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
+      background: rgba(15, 23, 42, 0.74);
+      color: #fff;
       font-size: 11px;
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 999px;
-      pointer-events: none;
     }
-
-    .card-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .card-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      border: 1px solid transparent;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .badge-bad { background: var(--bad-bg); color: var(--bad); }
-    .badge-neutral { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-    }
-    .meta-grid span.lbl { color: var(--muted); display: block; font-size: 11px; }
-    .meta-grid strong.ok { color: var(--ok); }
-    .meta-grid strong.bad { color: var(--bad); }
-
-    .card-notes { font-size: 12px; color: var(--muted); margin: 0; }
-
-    .pkg-list { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
-    .pkg-item {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: var(--surface-alt);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .pkg-item.selected {
-      border-color: var(--primary);
-      background: var(--surface);
-      box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.14);
-    }
-    .pkg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .pkg-name { font-size: 13px; font-weight: 700; }
-    .pkg-price { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-    .pkg-price .couple { font-size: 14px; font-weight: 800; color: var(--primary); }
-    .pkg-price .pp { font-size: 11px; color: var(--muted); display: block; }
-    .pkg-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-    .btn-pick {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-pick.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-    .btn-vote {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-vote.on-joao { background: var(--joao-bg); color: var(--joao-ink); border-color: var(--joao-ink); }
-    .btn-vote.on-anna { background: var(--anna-bg); color: var(--anna-ink); border-color: var(--anna-ink); }
-    .day-select {
-      margin-left: auto;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .pkg-alert {
+    .map-link {
+      display: inline-block;
       margin-top: 6px;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--warn);
-      background: var(--warn-bg);
-      padding: 5px 8px;
-      border-radius: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
     }
 
-    /* Resumo por dia & Marés */
-    .panel-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .panel-card h2 { font-size: 16px; margin: 0 0 8px; }
-    .day-row {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .day-row h3 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    /* Barra inferior fixa estilo iOS */
     .dock {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 0; right: 0; bottom: 0;
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
       z-index: 30;
     }
-    .dock-inner {
-      max-width: 980px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .dock-inner { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .dock-btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -391,130 +302,230 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .dock-btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
-    /* Modais */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 480px;
-      padding: 16px;
-      max-height: 88vh;
-      overflow-y: auto;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 480px; padding: 16px; max-height: 88vh; overflow-y: auto;
     }
-    .modal h3 { margin: 0 0 8px; font-size: 17px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 14px;
-    }
-    .lightbox-img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; background: #000; }
+    .lightbox-img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: #000; }
     .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 60;
-      display: none;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; z-index: 60; display: none;
     }
     .toast.show { display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <div class="container">
-    <header class="top-card">
+  <!-- Tela de Desbloqueio (protege saldos privados em repositório público) -->
+  <div id="lock-screen" class="container">
+    <div class="lock-wrap">
+      <p class="eyebrow">03 a 08/01/2027 • Viagem do Casal</p>
+      <h1 style="margin:6px 0 8px;">Paraty 2027</h1>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">
+        Digite o código do casal para desbloquear o roteiro oficial, saldos e controle de gastos.
+      </p>
+      <form id="unlock-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="pin-input" type="password" autocomplete="off" placeholder="Código do casal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
+        <button type="submit" class="btn-primary">Desbloquear Roteiro &amp; Gastos</button>
+      </form>
+      <p id="unlock-err" style="font-size:12px;color:var(--bad);margin:10px 0 0;display:none;">Código incorreto. Tente novamente.</p>
+    </div>
+  </div>
+
+  <!-- App Desbloqueado -->
+  <div id="app-shell" class="container" style="display:none;">
+    <header class="card">
       <div class="top-row">
         <div>
-          <p class="eyebrow">03 a 08/01/2027 • Pousada Lua Clara (Café 08h–10h)</p>
-          <h1>Paraty — Passeios do Casal</h1>
+          <p class="eyebrow">João &amp; Anna • 03 a 08/01/2027 (+ Cláudio 08–10/01)</p>
+          <h1>Paraty 2027 — Roteiro &amp; Gastos</h1>
         </div>
-        <div class="header-actions">
-          <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Sync / Config</span></button>
-          <button type="button" class="pill-btn" id="reset-btn">Limpar</button>
-        </div>
-      </div>
-
-      <div class="who-bar">
-        <span style="font-size:12px;color:var(--muted);font-weight:600;">Quem está mexendo agora:</span>
-        <div class="segmented" role="group" aria-label="Selecionar pessoa">
-          <button type="button" id="who-joao" class="active-joao">👍 João</button>
-          <button type="button" id="who-anna">💖 Anna</button>
-        </div>
-      </div>
-
-      <div class="budget-box">
-        <div class="budget-top">
-          <span>Simulador de Passeios (Casal) • Teto: <strong id="budget-cap-lbl">R$ 1.150</strong></span>
-          <span id="budget-status" class="badge badge-neutral">Escolha os passeios</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="budget-fill"></div></div>
-        <div class="kpis">
-          <div class="kpi"><div class="kpi-label">Total Passeios</div><div class="kpi-val" id="kpi-total">R$ 0</div></div>
-          <div class="kpi"><div class="kpi-label">Sinal 30% Pix</div><div class="kpi-val" id="kpi-pix">R$ 0</div></div>
-          <div class="kpi"><div class="kpi-label">Folga do Teto</div><div class="kpi-val" id="kpi-left">R$ 1.150</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real</span></button>
+          <button type="button" class="pill-btn" id="lock-btn">🔒 Sair</button>
         </div>
       </div>
     </header>
 
     <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="all">Todos</button>
-      <button type="button" class="tab" data-tab="barco">Barcos (Trindade)</button>
-      <button type="button" class="tab" data-tab="escuna">Escunas (Centro)</button>
-      <button type="button" class="tab" data-tab="terra">Cachoeiras &amp; Grátis</button>
-      <button type="button" class="tab" data-tab="agenda">Nosso Roteiro &amp; Maré</button>
+      <button type="button" class="tab active" data-tab="gastos">💸 Gastos &amp; Caixa</button>
+      <button type="button" class="tab" data-tab="roteiro">📅 Roteiro Oficial</button>
+      <button type="button" class="tab" data-tab="galeria">📸 Fotos &amp; Marés</button>
     </nav>
 
-    <div class="filter-row" id="filter-row">
-      <label><input type="checkbox" id="only-cooler" /> Só com cooler liberado</label>
-      <label><input type="checkbox" id="only-picked" /> Só marcados / votados</label>
-    </div>
+    <!-- ABA 1: GASTOS & CAIXA -->
+    <section id="tab-gastos">
+      <div class="split-cards">
+        <!-- Caixa do João -->
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;">Caixa do João</h2>
+            <span class="badge badge-joao">Comida, Passeios &amp; Gasolina</span>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+            <div class="kpi">
+              <div class="kpi-lbl">CC Inter (Livre)</div>
+              <div class="kpi-val" id="bal-cc">R$ 0,00</div>
+              <div class="kpi-sub">Pós-sinais R$ 78 + R$ 140</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Porquinho Paraty</div>
+              <div class="kpi-val" id="bal-porquinho">R$ 0,00</div>
+              <div class="kpi-sub">Resgate a partir de 04/01</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Flash Benefícios</div>
+              <div class="kpi-val" id="bal-flash">R$ 0,00</div>
+              <div class="kpi-sub">Restaurantes / estrada</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Total Disponível</div>
+              <div class="kpi-val ok-txt" id="bal-total-joao">R$ 0,00</div>
+              <div class="kpi-sub" id="bal-proj-joao">Sobra proj.: R$ 0,00</div>
+            </div>
+          </div>
+        </div>
 
-    <main id="cards-grid" class="grid"></main>
-    <section id="agenda-view" style="display:none;"></section>
+        <!-- Conta da Anna + Visão Geral Casal -->
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;">Anna &amp; Total do Casal</h2>
+            <span class="badge badge-anna">Anna = Pousada (1/2 + 2/2)</span>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+            <div class="kpi">
+              <div class="kpi-lbl">Anna Já Pagou</div>
+              <div class="kpi-val ok-txt" id="sum-anna-paid">R$ 0,00</div>
+              <div class="kpi-sub">Pousada 1/2 (13/11)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Anna Falta Pagar</div>
+              <div class="kpi-val warn-txt" id="sum-anna-plan">R$ 0,00</div>
+              <div class="kpi-sub">Pousada 2/2 check-in 03/01</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Casal Já Gastou</div>
+              <div class="kpi-val" id="sum-couple-paid">R$ 0,00</div>
+              <div class="kpi-sub" id="sum-couple-paid-sub">Anna + João</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Total Viagem (Pago+Prev.)</div>
+              <div class="kpi-val" id="sum-couple-all">R$ 0,00</div>
+              <div class="kpi-sub" id="sum-couple-plan-sub">Previsto restante: R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulário + Novo Gasto -->
+      <div class="card" style="margin-top:12px;">
+        <h2>+ Lançar Gasto Real</h2>
+        <form id="tx-form" class="form-grid">
+          <div class="field form-full">
+            <label for="tx-title">Descrição (ex: Almoço Praia do Sono, Gasolina, Sorvete)</label>
+            <input id="tx-title" type="text" required placeholder="O que pagaram?" />
+          </div>
+          <div class="field">
+            <label for="tx-amount">Valor (R$)</label>
+            <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="tx-day">Dia</label>
+            <select id="tx-day">
+              <option value="03/01">03/01 (Dom)</option>
+              <option value="04/01">04/01 (Seg)</option>
+              <option value="05/01">05/01 (Ter)</option>
+              <option value="06/01">06/01 (Qua)</option>
+              <option value="07/01">07/01 (Qui)</option>
+              <option value="08/01">08/01 (Sex)</option>
+              <option value="31/12">Pré-viagem</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tx-method">Quem pagou / Conta</label>
+            <select id="tx-method">
+              <option value="cc">João • CC Inter / Pix</option>
+              <option value="porquinho">João • Porquinho Paraty</option>
+              <option value="flash">João • Flash</option>
+              <option value="anna">Anna • Pousada / Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tx-cat">Categoria</label>
+            <select id="tx-cat">
+              <option value="Comida/Sobremesa">Comida / Sobremesa</option>
+              <option value="Gasolina">Gasolina</option>
+              <option value="Pedágio/Estac.">Pedágio / Estac.</option>
+              <option value="Passeios">Passeios</option>
+              <option value="Pousada">Pousada</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field form-full">
+            <label for="tx-deduct">Abater de um item previsto ("Vamos Gastar")?</label>
+            <select id="tx-deduct"></select>
+          </div>
+          <div class="form-full" style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn-primary" style="width:100%;">Salvar Gasto</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista Previstos (Vamos Gastar) -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Vamos Gastar (Previstos &amp; A Pagar)</h2>
+          <span class="badge badge-warn" id="planned-total-badge">R$ 0,00</span>
+        </div>
+        <div id="planned-list"></div>
+      </div>
+
+      <!-- Lista Já Gastos -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Já Gastos (Extrato Real)</h2>
+          <span class="badge badge-ok" id="paid-total-badge">R$ 0,00</span>
+        </div>
+        <div id="paid-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: ROTEIRO OFICIAL FECHADO -->
+    <section id="tab-roteiro" style="display:none;"></section>
+
+    <!-- ABA 3: FOTOS & MARÉS -->
+    <section id="tab-galeria" style="display:none;"></section>
   </div>
 
-  <div class="dock">
+  <div class="dock" id="dock-bar" style="display:none;">
     <div class="dock-inner">
-      <button type="button" class="dock-btn" id="share-wa-btn">📲 Link p/ Casal</button>
-      <button type="button" class="dock-btn" id="copy-ai-btn">📋 Copiar p/ IA</button>
+      <button type="button" class="dock-btn" id="share-wa-btn">📲 Enviar p/ Casal</button>
+      <button type="button" class="dock-btn" id="copy-ai-btn">📋 Copiar Resumo</button>
       <button type="button" class="dock-btn primary" id="export-json-btn">⬇️ Exportar JSON</button>
     </div>
   </div>
 
-  <!-- Modal Lightbox de Foto -->
+  <!-- Lightbox -->
   <div class="modal-backdrop" id="lightbox-modal">
     <div class="modal" style="max-width:680px;text-align:center;">
       <img id="lightbox-img" class="lightbox-img" src="" alt="" />
@@ -523,300 +534,152 @@
     </div>
   </div>
 
-  <!-- Modal Configurações & Tempo Real -->
+  <!-- Modal Tempo Real -->
   <div class="modal-backdrop" id="sync-modal">
     <div class="modal">
-      <h3>Configurações &amp; Tempo Real (Opcional)</h3>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">
-        Sem configurar nada, vocês já sincronizam mandando o botão <strong>"Link p/ Casal"</strong> no WhatsApp e exportam o JSON para o Antigravity. Se quiserem tempo real automático via Cloudflare Worker + KV gratuito, preencham abaixo:
+      <h3>Sincronização Online em Tempo Real</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+        O GitHub Pages sozinho é estático (sem banco de dados). Para que tudo que um lançar apareça na hora no iPhone do outro sem mandar link no WhatsApp, conecte 1 <strong>Cloudflare Worker + KV gratuito</strong> (<code style="font-size:11px;">cloudflare-worker/worker.js</code> do repo):
       </p>
-      <div class="field">
-        <label for="cfg-budget">Teto sugerido de passeios (R$ — salvo só neste aparelho)</label>
-        <input id="cfg-budget" type="number" min="200" step="50" value="1150" />
-      </div>
-      <div class="field">
-        <label for="cfg-worker">URL do Cloudflare Worker (opcional)</label>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="cfg-worker">URL do Cloudflare Worker</label>
         <input id="cfg-worker" type="url" placeholder="https://paraty-sync.seu-subdominio.workers.dev" />
       </div>
-      <div class="field">
-        <label for="cfg-pin">PIN do Casal (se usar Worker)</label>
-        <input id="cfg-pin" type="password" placeholder="Ex: paraty2027" />
+      <div class="field" style="margin-bottom:10px;">
+        <label for="cfg-pin">PIN do Worker (`COUPLE_PIN`)</label>
+        <input id="cfg-pin" type="password" placeholder="Seu PIN configurado no Worker" />
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
-        <button type="button" class="pill-btn" id="pull-now-btn">Buscar Nuvem Agora</button>
-        <button type="button" class="pill-btn" id="close-sync-btn">Cancelar</button>
-        <button type="button" class="pill-btn" style="background:var(--primary);color:var(--primary-ink);border-color:var(--primary);" id="save-sync-btn">Salvar</button>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" id="reset-data-btn">Restaurar Padrão</button>
+        <button type="button" class="pill-btn" id="pull-now-btn">Sincronizar Agora</button>
+        <button type="button" class="pill-btn" id="close-sync-btn">Fechar</button>
+        <button type="button" class="btn-primary" id="save-sync-btn" style="padding:7px 14px;font-size:12px;">Salvar</button>
       </div>
     </div>
   </div>
 
   <script>
-    const DAYS = [
-      { id: "", label: "Escolher dia" },
-      { id: "04/01", label: "04/01 (Seg)" },
-      { id: "05/01", label: "05/01 (Ter)" },
-      { id: "06/01", label: "06/01 (Qua)" },
-      { id: "07/01", label: "07/01 (Qui • Lua Nova)" },
-      { id: "08/01", label: "08/01 (Sex manhã)" }
-    ];
+    // Dados financeiros iniciais criptografados com AES-256-GCM (PBKDF2 SHA-256, 100k iter)
+    const ENCRYPTED_LEDGER = {
+      salt: "Ipmtft2Lpx+DT1mzjiiQwQ==",
+      iv: "RwOpvCO+yxbcayk3",
+      data: "5qijBHNjIKc0vaf7o05VIjGEI9OBuLu9tbLPaf/dyPYR+uVYsag2g+d09OtFWW9jD+y2aBInoh9rtudLdD2xKWRwPhgapgfL+M0B5pbsFEF5ySFBT5oife3FvvgqjKBggW3ozEfWOyAXC0/LlrNEIbkEiXJj8fxtmon4/DWgBEPNKoPBndl4iwUR5LLoIpbg0sQFjxTYEy8IwZ3sCt+mQCbNDxQGyo57Lg76A06eKf3qM7u/RmB1rqPwFjAR6wxJvKoGb1zq7YWG2eD8JRCMs2ltjlh8fJ8XEbTqHu6X2vh5Ic9mlEujM6ijchTq2+7QyHEJKrfzd5avDc5b0ZOwPDKQwqeTtMhFjmP1rzz+0UR2M6MLEzwY6kV+pUWNtcvw6O/rzWZZtXaqebwow+704vVe65ahWWVj8zas88le97Qv4cGkm8Fwq8uRnqmlG/iLHrt8Mo87UVeqxUrcDrKSNT77moHClCdAiWe8hDWvL7YczhVddkXsamgtwDTkvnTVSYTT4M94NS6ThAGOdqCkuQzqJcQA86QkXlzRI2t25hvkc5YcVMhBsuhy20o48Kvo4sovojU6akiknaPg4yxl+2PWgOJqohg0HjvP9wJiQFxsHnmWsDbVbVkKv6tiVTrQRBUmFTxayV19J5b9NLh8KnajRNxqHmJSQxuEBCFnZyUfoKu6nTPpQ5Lx5LUp9g6F0MnpanzKNU+Eoo1cwe+PZPrqAunPRLMyTNAtVRG9PxV+DduDC5C3POHKdm/UmU8iiKFsOA850dx7vgHfmph54I0SaeO4NA3ZhQYM2kq35LZhg9FHgMxAPgkAK/RbKh7lVyb0AO3M0AucRGNx6AvpCgaYuuoXDUc+IrwtmO/3GMKwgL028C4I5DL21ikKiw+Ib+hw3uM27NGWqcsRpgQscjrIDVx9X283+yXEBcNJ6yUw5Ph3fLEn8HCZLVbj3craz25m/S1acY2OA3l24Aj1wNd17u3SkNemZjjYDPWLdD0qH94GQTlG/W5V92P/DCKygj0ql/B+/AvwY6e1Mo7yD2xdYQTeve0gpfhgBNrwe/8IZs+vZX0KpdYokX9Z6qj1oX+b6ZTVsw3F/y0VNLwOmHW46FsdOpshxUOCRyTVYtu7q3J2g2/Mqad5sp4NYXcvodwD76QfJlEpxa2F2KKNMEXKk2wGpxmzL9Ec8nXYOvOcw+gNTwmxBQ/Rgtl+4PS+qyD/qjwB8KZql4XeEn+U7O7zZI4amZT9hZvtcqj9aB4zbWTLg6f3gb/iOhIGfQwrEywTwhdNIODDb57qOpepWehc5j1hcFuMJzXLjJAmG3aN1i+pVXGIz+qAyOa77rPFUCPhyIebhuKQQGz9A3gm9FBZU0qzDQWX4jCyxicMt91vhXI+isepJUB6FVOmIBCclMMeAVcoBcE2p/psAESVDvsuOM/7TsYalrsi2vnZv8f1lGqZq3PadGBx5y9fz45hpuP12Ql23/u9Dy5BwEdEqK7cRkA4Rjd8Va46YWEDYlRO9Ci9/ySPaPqPXmKv23Z7ynoieUVsBXp0ygep9P5rijLADs0BmRcyEOzbzdwQ++ZLR6HtmEU6XylAGYJ4hZ9GahTD4K8ZgloBtZbmRXWq6s3zctd/8ivB8etUmDc9NQq6ZCHFM6ZJeOXNcxhObQj96c032e+1BMzkvgh/8Ek5Pi1CbUsYEHqyXI4q7HQ+Znk9dR1wWWqxF0zoSR3bD+jLGijG98hU+1qjXyAmGMIxIj/6UcbbHsZigaUD5SHGTQ3LrunmcXR7+CtKPPtnLZORWMIUzcnWhyNrSiFbLltWmAKgRT2FkmykiPtPbbi2IARA+sGbk0hfU3Lezvbg/0L8FyJ2g7nX2sVh6z38qFPZLvMexyVfDoxZGqXN2rgdGtMew+3kpCChnepAvlC95WotIn53aOkravFkIDSy79W+x/Cngf4H/0WKX5pNQKRun/w2gH1k4umE3+GM/wHkVYsAkCGHdVKOXVoFL6PJ5zHFwlBiBiauLnu/Ljqhb7vHwlEDC4zosVSUwYN/KKi1E6hfXExzqGRrsLfUgdS56gmPa4oefdIpRzSjpyNhWWjadYdUXtKHnjcQYQrwrLJ8AhGSTnkGybO8k94a5ddvgqljeuUiO5HfbNkqlCBdvbH7pulRoPNc21l3wy5rrbhVCjCXZ02Sjgra/bErquUPhk5djfqKE2qG/4/NMfO9b8K8ssXSHH/kf0/HqnLYyfhziGXR6d2PF7N5Rflya1MOXP0O5IkTs3oSYmUjkLxr3CdC1Kw0VlqgAvw25QZXRawrGUa4oWNCoQ5tsQHFDeTdzkNFvWT8P1Uj1ojPHFlPYwKB0tkKiW/A7wGWqh69evbfG6jJ2bMBCxwow3P+XHIfo0m74J7Chi9xr5xeoMw7b0UgXt7nMGNSWSAXQnEw+eIaHQONUMsCnh/fbDRiTeexmwjmAXUavRLSpqc/2LBmE+kFi/oZX4sBH94aJaw8apAP2n+RQgVKAeD/+zJ2RPOXBdY8G4bKQok8d347SE+FAWhkpcs2LQjGjS2IwTEOPI2zdQqEk1chF/gAQFZ/A9sm/+pE0CaEQykyEPktmIMR1xSVmai9H0xjO2HRluo8nHNTqoRMeL2GtsMYZblf6F5gNe5pAiw/6wSMyCO8nytK2lcpDRDq0NyKgSXNCsBsQYDPFd4PSPSxzPc19Rtq/5P+C3+yOEeNxFQHlKGw19v7OvnISwqLl9oc02SgE9KwcKT8hHfuvZyrqOff3TWld2f/yIrhUdV1EzKh9DkdAwSiOIIhsiNVZVNcGGPMMphrC9Mb7QjwUS3ihxTx9yUMcGRl4dnLq/rWo6mZ0omfngDvVcIaHEaLhZhJ0hTVI8+KT5xCVP7ucIl0SWxii4u55mbAoLGuj/QCMgKLPXAurmM9V2X8zB1C7cFu7YZSA6xofqubuclznMelNv1wkrYyRCOZWUBIN6dDo7Tk"
+    };
 
-    const TOURS = [
+    const OFFICIAL_ITINERARY = [
       {
-        id: "barco-brisa",
-        category: "barco",
-        title: "Barco Brisa (Pousada Brisa do Mar)",
-        sub: "Isabella • Saída Praia dos Ranchos, Trindade (~35–50 min da pousada)",
-        badge: "04/01 Indisponível",
-        badgeTone: "warn",
-        cooler: true,
-        coolerText: "Privativo (só o casal)",
-        format: "Privativo • 05 a 07/01 livres",
-        payment: "30% Pix + 70% embarque",
-        notes: "Na conversa de 27/12 informou que 04/01 está esgotado, mas tem todos os roteiros disponíveis de 05 a 07/01.",
+        day: "03/01 (Domingo)",
+        badge: "BH → Aparecida → Paraty",
+        badgeClass: "badge-anna",
         photos: [
-          { src: "./assets/img/brisa_piscina_esmeralda.jpg", cap: "Piscina Natural das Galetas (foto enviada pelo Barco Brisa)" },
-          { src: "./assets/img/brisa_sono_vista.jpg", cap: "Praia do Sono vista do alto (foto enviada pelo Barco Brisa)" },
-          { src: "./assets/img/brisa_balanco.jpg", cap: "Balanço nas águas cristalinas (foto do Barco Brisa)" },
-          { src: "./assets/img/brisa_piscina_pedra.jpg", cap: "Piscina natural nas pedras (foto do Barco Brisa)" },
-          { src: "./assets/img/brisa_enseada_mata.jpg", cap: "Enseada preservada na mata (foto do Barco Brisa)" }
+          { src: "./assets/img/praia_pontal.jpg", cap: "Praia do Pontal (chegada 16h)" },
+          { src: "./assets/img/centro_mare_alta.jpg", cap: "Centro Histórico à noite" }
         ],
-        packages: [
-          { id: "brisa-galetas", name: "Roteiro Galetas (Galetas + Piscina Natural)", pp: 140, couple: 280, exact: true, unavailableOn: ["04/01"] },
-          { id: "brisa-3par", name: "Rota 3 Paraísos (Vermelha + Laranjeiras + Galetas)", pp: 180, couple: 360, exact: true, unavailableOn: ["04/01"] },
-          { id: "brisa-mini", name: "Mini Tour (Galetas + Piscina + Praia do Sono)", pp: 250, couple: 500, exact: true, unavailableOn: ["04/01"] },
-          { id: "brisa-comp", name: "Tour Completo (Galetas + Sono + Ponta Negra + Antigos + Antiguinhos)", pp: 350, couple: 700, exact: true, unavailableOn: ["04/01"] },
-          { id: "brisa-cair", name: "3 Paraísos Cairuçu (Galetas + Cairuçu das Pedras)", pp: 600, couple: 1200, exact: true, unavailableOn: ["04/01"] }
-        ]
+        steps: [
+          { t: "05:00", txt: "Saída de BH (BR-381 Fernão Dias + BR-459 + Dutra; ~530–550 km)." },
+          { t: "12:30", txt: "Almoço em Aparecida. Sair até 13h45–14h00 p/ descer a serra Cunha–Paraty com luz do dia (fecha ~17h30) usando freio motor (D3 / 2 / 1)." },
+          { t: "16:00", txt: "Check-in Pousada Lua Clara (Anna quita 2/2 da pousada), piscina / Praia do Pontal e Centro Histórico." }
+        ],
+        mapUrl: "https://maps.google.com/?q=Pousada+Lua+Clara+Paraty",
+        mapLabel: "📍 Abrir Pousada Lua Clara no Maps"
       },
       {
-        id: "isabelli",
-        category: "barco",
-        title: "Passeio De Barco | Hospedagem (Trindade)",
-        sub: "Isabelli • Praia dos Ranchos, Trindade (estacionamento atrás da praia)",
-        badge: "Confirmar data",
-        badgeTone: "neutral",
-        cooler: true,
-        coolerText: "Privativo / Personalizado",
-        format: "Privativo • Horário livre 09h–17h",
-        payment: "Combinar sinal no chat",
-        notes: "Barqueiro acompanha na trilha da piscina natural, mirante da Praia do Sono e cachoeiras escondidas. Mesmo preço da Isabella no Tour Completo!",
+        day: "04/01 (Segunda-feira)",
+        badge: "Escuna Capitão Gancho ✅ Confirmada",
+        badgeClass: "badge-ok",
         photos: [
-          { src: "./assets/img/isabelli_catalogo.jpg", cap: "Catálogo das 6 praias (enviado pela Isabelli)" },
-          { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (parada para almoço)" },
-          { src: "./assets/img/brisa_praia_turquesa.jpg", cap: "Águas calmas na região de Trindade" }
+          { src: "./assets/img/escuna_gancho.jpg", cap: "Escuna Capitão Gancho (Macaw Paraty)" },
+          { src: "./assets/img/brisa_piscina_esmeralda.jpg", cap: "Águas cristalinas da Baía de Paraty" }
         ],
-        packages: [
-          { id: "isa-mini", name: "Mini Tour (Galhetas + Piscina + Praia do Sono)", pp: 250, couple: 500, exact: true },
-          { id: "isa-comp", name: "Tour Completo (5 praias + Cachoeira dos Antigos + Ponta Negra)", pp: 350, couple: 700, exact: true },
-          { id: "isa-cair", name: "Roteiro Cairuçu (Galhetas + Piscina + Cairuçu das Pedras)", pp: 450, couple: 900, exact: true }
-        ]
+        steps: [
+          { t: "07:30", txt: "Acordar." },
+          { t: "08:00", txt: "Café da manhã na pousada (sair ~09:05 p/ chegar cedo conforme orientação do Carlos)." },
+          { t: "09:30", txt: "Estacionamento público da Ilha das Cobras + embarque no finalzinho do Cais (escorregador amarelo)." },
+          { t: "10:30", txt: "Saída Escuna Capitão Gancho (~6h): Praia Vermelha • Ilha Comprida • Ilha dos Cocos • Praia da Lula • Lagoa Azul. Proibido cooler! Saldo a bordo: R$ 182,00." },
+          { t: "20:00", txt: "Centro Histórico (jantar)." }
+        ],
+        mapUrl: "https://maps.app.goo.gl/iwVGtiM6o9SxtgwN8?g_st=awb",
+        mapLabel: "📍 Abrir Estacionamento Ilha das Cobras no Maps"
       },
       {
-        id: "ponta-trindade",
-        category: "barco",
-        title: "Barco Ponta da Trindade",
-        sub: "Elisa • Saída Trindade (~20–30 min do centro)",
-        badge: "Cooler Liberado",
-        badgeTone: "ok",
-        cooler: true,
-        coolerText: "Cooler, bebidas e lanches OK",
-        format: "Privativo • Horário livre 09h–17h",
-        payment: "30% Pix + 70% no dia (cartão c/ taxa)",
-        notes: "Barqueiro acompanha na trilha e busca por WhatsApp. Oferta de R$ 180/p só para Galheta+Piscina; no Tour Completo sai R$ 100 mais caro que Isabelli/Brisa.",
+        day: "05/01 (Terça-feira)",
+        badge: "Barco Privativo Isabelli ✅ Confirmado",
+        badgeClass: "badge-ok",
         photos: [
-          { src: "./assets/img/ponta_trindade_piscina.jpg", cap: "Piscina Natural da Galheta (foto enviada pela Elisa)" },
-          { src: "./assets/img/brisa_piscina_pedra.jpg", cap: "Piscina natural entre pedras" },
-          { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (sugestão de almoço mais econômico)" }
+          { src: "./assets/img/isabelli_catalogo.jpg", cap: "Catálogo de praias do Tour Completo (Isabelli)" },
+          { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (parada p/ almoço)" },
+          { src: "./assets/img/ponta_trindade_piscina.jpg", cap: "Piscina Natural da Galheta" }
         ],
-        packages: [
-          { id: "pt-gal", name: "Galheta + Piscina Natural (oferta R$ 180/p; normal R$ 200)", pp: 180, couple: 360, exact: true },
-          { id: "pt-pn", name: "Apenas Ponta Negra", pp: 250, couple: 500, exact: true },
-          { id: "pt-comp", name: "Tour Completo (Galheta + Sono + Antigos/Cachoeira + Ponta Negra)", pp: 400, couple: 800, exact: true }
-        ]
+        steps: [
+          { t: "07:30", txt: "Acordar." },
+          { t: "08:00", txt: "Café da manhã na pousada → sair às 08:40 rumo a Trindade (~25 km, 35–50 min)." },
+          { t: "09:30", txt: "Embarque na Praia dos Ranchos (estacionamento atrás da praia). Cooler liberado + coletes inclusos! Saldo no embarque: R$ 560,00." },
+          { t: "09:30–17:00", txt: "Tour Completo privativo: Galhetas + Piscina Natural • Praia do Sono (almoço) • Antigos (+ Cachoeira) • Antiguinhos • Ponta Negra." },
+          { t: "20:00", txt: "Centro Histórico." }
+        ],
+        mapUrl: "https://maps.google.com/?q=Praia+dos+Ranchos+Trindade+Paraty",
+        mapLabel: "📍 Abrir Praia dos Ranchos (Trindade) no Maps"
       },
       {
-        id: "macaw-imperador",
-        category: "escuna",
-        title: "Macaw Paraty — Escuna Imperador (NOVA!)",
-        sub: "Carlos • Saída Cais de Turismo (~2 km da pousada)",
-        badge: "04–07/01 Disponíveis ✅",
-        badgeTone: "ok",
-        cooler: false,
-        coolerText: "Proibido cooler ou bolsa térmica",
-        format: "Escuna • 11h00 (~5h • 4 paradas de 30 min)",
-        payment: "Falta informar o dia p/ Carlos passar R$",
-        notes: "Novidade enviada hoje (31/12 11h50)! Faz Ilha dos Cocos, Praia da Lula, Lagoa Azul e Praia da Conceição. Estrutura nova c/ deck superior acolchoado, banheiro azulejado, bar, escorregador e música ao vivo.",
+        day: "06/01 (Quarta-feira)",
+        badge: "Cachoeiras Paraty-Cunha",
+        badgeClass: "badge-neutral",
         photos: [
-          { src: "./assets/img/escuna_imperador_ext.jpg", cap: "Escuna Imperador vista externa" },
-          { src: "./assets/img/escuna_imperador_deck.jpg", cap: "Deck superior com colchonetes e almofadas" },
-          { src: "./assets/img/escuna_imperador_proa.jpg", cap: "Proa da Escuna Imperador na baía" },
-          { src: "./assets/img/escuna_imperador_bar.jpg", cap: "Salão inferior, bar e mesas de madeira" },
-          { src: "./assets/img/escuna_imperador_banho.jpg", cap: "Banheiro novinho e acabado" },
-          { src: "./assets/img/escuna_imperador_drone.jpg", cap: "Vista aérea na enseada de águas verdes" }
+          { src: "./assets/img/cachoeira_paraty_1.jpg", cap: "Cachoeiras na Estrada Paraty-Cunha" },
+          { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Quedas d'água e poços na Mata Atlântica" }
         ],
-        packages: [
-          { id: "imp-ing", name: "Ingresso Casal (estimativa web ~R$ 150–170/p — confirmar ao escolher o dia)", pp: 160, couple: 320, exact: false }
-        ]
+        steps: [
+          { t: "08:00", txt: "Acordar → 08:30 Café da manhã." },
+          { t: "09:30", txt: "Poço do Inglês (km 4,5) + Cachoeira do Tobogã & Poço do Tarzan (km 8, RJ-165). Entrada R$ 0; levar dinheiro trocado p/ estacionamento (~R$ 5–20)." },
+          { t: "13:17", txt: "Passagem opcional no Cais / Rua da Praia na volta (maré alta 0,97 m)." },
+          { t: "20:00", txt: "Centro Histórico." }
+        ],
+        mapUrl: "https://maps.google.com/?q=Cachoeira+do+Toboga+Paraty",
+        mapLabel: "📍 Abrir Cachoeira do Tobogã / Tarzan no Maps"
       },
       {
-        id: "macaw-gancho",
-        category: "escuna",
-        title: "Macaw Paraty — Escuna Capitão Gancho",
-        sub: "Carlos • Saída Cais de Turismo (~2 km da pousada)",
-        badge: "04–07/01 Disponíveis ✅",
-        badgeTone: "ok",
-        cooler: false,
-        coolerText: "Proibido cooler ou bolsa térmica",
-        format: "Escuna • 10h30 (~6h • 5 paradas)",
-        payment: "Falta informar o dia p/ Carlos passar R$",
-        notes: "Praia Vermelha, Ilha Comprida, Ilha dos Cocos, Praia da Lula e Lagoa Azul (~25 min/parada). Tem SUP, escorregador, música ao vivo, bar e restaurante.",
+        day: "07/01 (Quinta-feira • Lua Nova)",
+        badge: "Maré Alta 14h11 + Dia Livre",
+        badgeClass: "badge-warn",
         photos: [
-          { src: "./assets/img/escuna_gancho.jpg", cap: "Foto oficial da Escuna enviada pela Macaw Paraty" }
+          { src: "./assets/img/centro_mare_alta.jpg", cap: "Maré alta invadindo as ruas de pedra do Centro" },
+          { src: "./assets/img/trindade_cachadaco_trilha.jpg", cap: "Opção grátis de manhã: Trilha do Cachadaço (Trindade)" }
         ],
-        packages: [
-          { id: "gancho-ing", name: "Ingresso Casal (estimativa web ~R$ 150–170/p — confirmar ao escolher o dia)", pp: 160, couple: 320, exact: false }
-        ]
+        steps: [
+          { t: "08:30", txt: "Acordar → 09:00 Café da manhã." },
+          { t: "09:45", txt: "Manhã livre gratuita: Praia do Pontal / Jabaquara OU Trindade a pé (Praia do Meio + trilha da Piscina do Cachadaço)." },
+          { t: "13:45–14:45", txt: "CENTRO HISTÓRICO NA MARÉ ALTA! Pico de Lua Nova às 14h11 (1,06 m) — melhor momento para ver o mar entrar nas pedras (usar sandália!)." },
+          { t: "20:00", txt: "Última noite no Centro Histórico + arrumar malas." }
+        ],
+        mapUrl: "https://maps.google.com/?q=Centro+Historico+Paraty",
+        mapLabel: "📍 Abrir Centro Histórico no Maps"
       },
       {
-        id: "macaw-cavendish",
-        category: "escuna",
-        title: "Macaw Paraty — Escuna Cavendish (Pirata)",
-        sub: "Carlos • Saída Cais de Turismo (~2 km da pousada)",
-        badge: "04–07/01 Disponíveis ✅",
-        badgeTone: "ok",
-        cooler: false,
-        coolerText: "Proibido cooler ou bolsa térmica",
-        format: "Escuna • 11h00 (~5h • 4 paradas)",
-        payment: "Falta informar o dia p/ Carlos passar R$",
-        notes: "Praia Vermelha, Ilha da Pescaria, Ilha dos Cocos e Praia da Lula (~30 min/parada). Navio temático pirata com escorregador, música ao vivo e bar a bordo.",
+        day: "08/01 (Sexta-feira)",
+        badge: "Paraty → Cláudio/MG",
+        badgeClass: "badge-neutral",
         photos: [
-          { src: "./assets/img/escuna_cavendish_aerea.jpg", cap: "Vista aérea da Escuna Cavendish com toboágua" },
-          { src: "./assets/img/escuna_cavendish.jpg", cap: "Foto oficial da Escuna Cavendish enviada pela Macaw" },
-          { src: "./assets/img/escuna_cavendish_deck.jpg", cap: "Deck superior coberto com mesas e coletes" }
+          { src: "./assets/img/praia_pontal.jpg", cap: "Manhã de despedida em Paraty" }
         ],
-        packages: [
-          { id: "cav-ing", name: "Ingresso Casal (estimativa web ~R$ 150–170/p — confirmar ao escolher o dia)", pp: 160, couple: 320, exact: false }
-        ]
-      },
-      {
-        id: "fenix",
-        category: "escuna",
-        title: "Escuna Fênix (Sem resposta)",
-        sub: "Cais de Turismo • Roteiro quase igual ao da Macaw",
-        badge: "Descartada (sem retorno)",
-        badgeTone: "bad",
-        cooler: false,
-        coolerText: "Proibido cooler",
-        format: "Escuna • 11h00 (~5h–5h30)",
-        payment: "Sem resposta até 31/12",
-        notes: "Mantida só para consulta caso respondam depois. Faz Ilha dos Cocos, Praia da Lula e Lagoa Azul (mesma região da Macaw).",
-        photos: [
-          { src: "./assets/img/escuna_gancho.jpg", cap: "Exemplo típico de escuna na Baía de Paraty" }
-        ],
-        packages: [
-          { id: "fenix-est", name: "Ingresso estimado (referência web ~R$ 130–150/p)", pp: 140, couple: 280, exact: false }
-        ]
-      },
-      {
-        id: "cachoeiras-cunha",
-        category: "terra",
-        title: "Cachoeiras Paraty-Cunha: Poço do Inglês + Tobogã + Tarzan",
-        sub: "De carro (RJ-165, Bairro da Penha km 4,5 e km 8)",
-        badge: "Entrada Gratuita",
-        badgeTone: "ok",
-        cooler: true,
-        coolerText: "Livre no carro",
-        format: "Carro próprio • Melhor de manhã",
-        payment: "Entrada R$ 0 • Estac. ~R$ 5–20 (dinheiro)",
-        notes: "Os 3 atrativos ficam na mesma estrada! Poço do Inglês é mais reservado; Tobogã e Poço do Tarzan têm restaurante e alambique ao lado. Ir de manhã antes das chuvas.",
-        photos: [
-          { src: "./assets/img/cachoeira_paraty_1.jpg", cap: "Cachoeiras e poços na Mata Atlântica de Paraty" },
-          { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Quedas d'água naturais da região" }
-        ],
-        packages: [
-          { id: "cach-cunha", name: "Roteiro Manhã: Inglês + Tobogã + Tarzan (só estacionamento est.)", pp: 10, couple: 20, exact: false }
-        ]
-      },
-      {
-        id: "crepusculo",
-        category: "terra",
-        title: "Cachoeira do Crepúsculo (Usina / Taquari)",
-        sub: "De carro (BR-101 sentido Angra km 24/551 + 2 km terra)",
-        badge: "Sentido oposto / Free Flow",
-        badgeTone: "neutral",
-        cooler: true,
-        coolerText: "Livre no carro",
-        format: "Carro próprio • Trilha plana 25 min",
-        payment: "Entrada R$ 0 • Apoio ~R$ 15 + Free Flow",
-        notes: "Cenário do filme Crepúsculo. Fica no sentido oposto às cachoeiras da Paraty-Cunha e pode passar pelo pórtico Free Flow da BR-101 (R$ 4,90–8,20).",
-        photos: [
-          { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Queda d'água em trilha na Mata Atlântica" }
-        ],
-        packages: [
-          { id: "cach-crep", name: "Cachoeira do Crepúsculo (estacionamento/Free Flow est.)", pp: 15, couple: 30, exact: false }
-        ]
-      },
-      {
-        id: "trindade-terra",
-        category: "terra",
-        title: "Trindade a Pé (Praia do Meio + Piscina do Cachadaço)",
-        sub: "De carro até Trindade + trilha gratuita de 20–30 min",
-        badge: "Custo R$ 0 (Grátis)",
-        badgeTone: "ok",
-        cooler: true,
-        coolerText: "Mochila térmica / cooler OK",
-        format: "Livre • Ótimo p/ 07/01 de manhã",
-        payment: "Trilha R$ 0 • Estac. ~R$ 20–30",
-        notes: "Excelente opção para o 3º dia sem gastar com outro barco pago! Dá para voltar a tempo da maré alta de 14h11 no Centro Histórico em 07/01.",
-        photos: [
-          { src: "./assets/img/trindade_cachadaco_trilha.jpg", cap: "Vista da trilha e enseada do Cachadaço em Trindade" },
-          { src: "./assets/img/trindade_cachadaco_peixes.jpg", cap: "Peixinhos na Piscina Natural do Cachadaço" }
-        ],
-        packages: [
-          { id: "trin-pe", name: "Praia do Meio + Piscina do Cachadaço (estacionamento est.)", pp: 12.5, couple: 25, exact: false }
-        ]
-      },
-      {
-        id: "centro-pontal",
-        category: "terra",
-        title: "Praia do Pontal + Centro Histórico na Maré Alta",
-        sub: "2 km da Pousada Lua Clara • Picos de maré 13h–15h",
-        badge: "Lua Nova 07/01 (14h11)",
-        badgeTone: "ok",
-        cooler: true,
-        coolerText: "Livre na praia",
-        format: "A pé ou carro • 06/01 e 07/01 à tarde",
-        payment: "Gratuito",
-        notes: "Às 20h a maré estará mínima (0,02–0,08 m). Para ver a água subir nas pedras do Centro Histórico, passem às 13h17 (06/01) ou 14h11 (07/01) usando sandália.",
-        photos: [
-          { src: "./assets/img/centro_mare_alta.jpg", cap: "Maré subindo nas pedras pé-de-moleque do Centro Histórico" },
-          { src: "./assets/img/praia_pontal.jpg", cap: "Praia do Pontal ao lado do Centro Histórico" }
-        ],
-        packages: [
-          { id: "mare-centro", name: "Passeio Maré Alta + Praia do Pontal (custo R$ 0)", pp: 0, couple: 0, exact: true }
+        steps: [
+          { t: "08:30", txt: "Café da manhã + última piscina / comprinhas no Centro." },
+          { t: "11:00–12:00", txt: "Check-out na Pousada Lua Clara (preferir sair até 11h p/ dirigir com luz do dia). Trajeto Paraty → Cláudio (~530–540 km, 7h30–8h00)." },
+          { t: "09–10/01", txt: "Fim de semana em Cláudio (hospedagem sem custo; retorno a BH domingo 10/01 às 15h)." }
         ]
       }
     ];
 
     const TIDES = [
-      { day: "03/01 (Dom)", high: "10h57 (0,77 m)", low: "17h05 (0,22 m)", tip: "Chegada 16h; descer serra Cunha–Paraty antes das 17h30." },
-      { day: "04/01 (Seg)", high: "11h43 (0,83 m)", low: "17h53 (0,14 m)", tip: "Barco Brisa esgotado nesta data (usar Escuna ou Isabelli)." },
-      { day: "05/01 (Ter)", high: "12h26 (0,90 m)", low: "18h47 (0,08 m)", tip: "Barco Brisa disponível a partir daqui." },
-      { day: "06/01 (Qua)", high: "13h17 (0,97 m)", low: "19h31 (0,03 m)", tip: "Cachoeiras de manhã + passar no Cais às 13h15." },
-      { day: "07/01 (Qui • Lua Nova)", high: "14h11 (1,06 m)", low: "20h04 (0,02 m)", tip: "Melhor pico da viagem p/ ver água no Centro Histórico!" },
-      { day: "08/01 (Sex)", high: "14h52 (1,15 m)", low: "20h34 (0,05 m)", tip: "Check-out até 12h; retorno ~530–540 km." }
+      { day: "03/01 (Dom)", high: "10h57 (0,77 m)", low: "17h05 (0,22 m)", tip: "Descer serra Cunha–Paraty antes das 17h30." },
+      { day: "04/01 (Seg)", high: "11h43 (0,83 m)", low: "17h53 (0,14 m)", tip: "Escuna Capitão Gancho (chegar 09h30 Ilha das Cobras)." },
+      { day: "05/01 (Ter)", high: "12h26 (0,90 m)", low: "18h47 (0,08 m)", tip: "Barco Isabelli (Praia dos Ranchos, Trindade 09h30)." },
+      { day: "06/01 (Qua)", high: "13h17 (0,97 m)", low: "19h31 (0,03 m)", tip: "Cachoeiras de manhã + passar no Cais ~13h15." },
+      { day: "07/01 (Qui • Lua Nova)", high: "14h11 (1,06 m)", low: "20h04 (0,02 m)", tip: "Pico máximo no Centro Histórico às 14h11!" },
+      { day: "08/01 (Sex)", high: "14h52 (1,15 m)", low: "20h34 (0,05 m)", tip: "Check-out até 12h; volta Paraty → Cláudio/MG." }
     ];
 
-    // Estado persistente do casal
-    let state = {
-      who: "joao",
-      budgetCap: 1150,
-      items: {}, // pkgId -> { picked: bool, day: string, joao: bool, anna: bool }
-      updatedAt: null
-    };
-    let activeTab = "all";
-    let onlyCooler = false;
-    let onlyPicked = false;
+    let appState = null; // { balances, expenses, updatedAt }
+    let activeTab = "gastos";
     let syncTimer = null;
 
     function showToast(msg) {
@@ -824,21 +687,44 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    function fmtBRL(n) {
-      return "R$ " + Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    function fmt(n) {
+      return "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function encodeState(obj) {
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    }
+
+    async function decryptLedger(passphrase) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(ENCRYPTED_LEDGER.salt), iterations: 100000, hash: "SHA-256" },
+        keyMat,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(ENCRYPTED_LEDGER.iv) },
+        key,
+        b64ToBytes(ENCRYPTED_LEDGER.data)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function encodeShare(obj) {
       const bytes = new TextEncoder().encode(JSON.stringify(obj));
       let bin = "";
       bytes.forEach((b) => (bin += String.fromCharCode(b)));
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    function decodeState(str) {
+    function decodeShare(str) {
       let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
       while (b64.length % 4) b64 += "=";
       const bin = atob(b64);
@@ -846,71 +732,29 @@
       return JSON.parse(new TextDecoder().decode(bytes));
     }
 
-    function getPkgState(pkgId) {
-      if (!state.items[pkgId]) {
-        state.items[pkgId] = { picked: false, day: "", joao: false, anna: false };
-      }
-      return state.items[pkgId];
-    }
-
-    function loadInitialState() {
-      // 1. Checa ?sync= na URL para preencher endpoint Cloudflare sem precisar digitar
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
-
-      // 2. Checa #s= na URL (link compartilhado via WhatsApp)
-      const hash = window.location.hash || "";
-      if (hash.startsWith("#s=")) {
-        try {
-          const parsed = decodeState(hash.slice(3));
-          if (parsed && typeof parsed === "object" && parsed.items) {
-            state.items = parsed.items;
-            if (parsed.updatedAt) state.updatedAt = parsed.updatedAt;
-            localStorage.setItem("paraty_state_v1", JSON.stringify(state));
-            showToast("Escolhas carregadas do link!");
-            return;
-          }
-        } catch (e) {}
-      }
-
-      // 3. LocalStorage fallback
+    function saveState() {
+      appState.updatedAt = new Date().toISOString();
+      localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
       try {
-        const saved = JSON.parse(localStorage.getItem("paraty_state_v1") || "null");
-        if (saved && saved.items) {
-          state = { ...state, ...saved };
-        }
+        history.replaceState(null, "", "#s=" + encodeShare(appState));
       } catch (e) {}
-      const capSaved = Number(localStorage.getItem("paraty_budget_cap") || "1150");
-      if (capSaved >= 200) state.budgetCap = capSaved;
-    }
-
-    function persistLocalAndHash() {
-      state.updatedAt = new Date().toISOString();
-      localStorage.setItem("paraty_state_v1", JSON.stringify(state));
-      localStorage.setItem("paraty_budget_cap", String(state.budgetCap));
-      try {
-        const compact = encodeState({ updatedAt: state.updatedAt, items: state.items });
-        history.replaceState(null, "", "#s=" + compact);
-      } catch (e) {}
+      renderExpenses();
+      pushCloud();
     }
 
     async function pushCloud() {
       const worker = localStorage.getItem("paraty_worker_url") || "";
       const pin = localStorage.getItem("paraty_worker_pin") || "";
-      if (!worker || !pin) return;
+      if (!worker || !pin || !appState) return;
       const dot = document.getElementById("sync-dot");
       try {
         const res = await fetch(worker, {
           method: "PUT",
           headers: { "Content-Type": "application/json", "X-Couple-Pin": pin },
-          body: JSON.stringify({ updatedAt: state.updatedAt, items: state.items })
+          body: JSON.stringify(appState)
         });
-        if (res.ok) {
-          dot.className = "sync-dot on";
-          document.getElementById("sync-label").textContent = "Tempo Real ON";
-        } else {
-          dot.className = "sync-dot err";
-        }
+        dot.className = res.ok ? "sync-dot on" : "sync-dot err";
+        if (res.ok) document.getElementById("sync-label").textContent = "Online ON";
       } catch (e) {
         dot.className = "sync-dot err";
       }
@@ -920,16 +764,13 @@
       const worker = localStorage.getItem("paraty_worker_url") || "";
       const pin = localStorage.getItem("paraty_worker_pin") || "";
       const dot = document.getElementById("sync-dot");
-      if (!worker || !pin) {
+      if (!worker || !pin || !appState) {
         dot.className = "sync-dot";
-        document.getElementById("sync-label").textContent = "Sync / Config";
+        document.getElementById("sync-label").textContent = "Tempo Real";
         return;
       }
       try {
-        const res = await fetch(worker, {
-          headers: { "X-Couple-Pin": pin },
-          cache: "no-store"
-        });
+        const res = await fetch(worker, { headers: { "X-Couple-Pin": pin }, cache: "no-store" });
         if (!res.ok) {
           dot.className = "sync-dot err";
           if (!silent) showToast("Erro de PIN ou Worker");
@@ -937,15 +778,14 @@
         }
         const remote = await res.json();
         dot.className = "sync-dot on";
-        document.getElementById("sync-label").textContent = "Tempo Real ON";
-        if (remote && remote.items && (!state.updatedAt || (remote.updatedAt && remote.updatedAt > state.updatedAt))) {
-          state.items = remote.items;
-          state.updatedAt = remote.updatedAt;
-          localStorage.setItem("paraty_state_v1", JSON.stringify(state));
-          renderAll();
+        document.getElementById("sync-label").textContent = "Online ON";
+        if (remote && Array.isArray(remote.expenses) && (!appState.updatedAt || (remote.updatedAt && remote.updatedAt > appState.updatedAt))) {
+          appState = remote;
+          localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
+          renderExpenses();
           if (!silent) showToast("Atualizado da nuvem!");
         } else if (!silent) {
-          showToast("Já está sincronizado!");
+          showToast("Tudo sincronizado!");
         }
       } catch (e) {
         dot.className = "sync-dot err";
@@ -953,389 +793,362 @@
       }
     }
 
-    function saveChange() {
-      persistLocalAndHash();
-      updateSummary();
-      pushCloud();
-    }
+    function computeTotals() {
+      const b = appState.balances;
+      let spentNew = { cc: 0, porquinho: 0, flash: 0, anna: 0 };
+      let paid = { joao: 0, anna: 0 };
+      let planned = { joao: 0, anna: 0 };
 
-    function getSelectedList() {
-      const out = [];
-      TOURS.forEach((tour) => {
-        tour.packages.forEach((pkg) => {
-          const st = getPkgState(pkg.id);
-          if (st.picked || st.joao || st.anna) {
-            out.push({ tour, pkg, st });
+      appState.expenses.forEach((tx) => {
+        const val = Number(tx.amount) || 0;
+        if (tx.status === "paid") {
+          if (tx.payer === "anna") paid.anna += val;
+          else paid.joao += val;
+          if (!tx.prePaid && spentNew[tx.method] !== undefined) {
+            spentNew[tx.method] += val;
           }
-        });
-      });
-      return out;
-    }
-
-    function updateSummary() {
-      let total = 0;
-      let pix30 = 0;
-      TOURS.forEach((tour) => {
-        tour.packages.forEach((pkg) => {
-          const st = getPkgState(pkg.id);
-          if (st.picked) {
-            total += pkg.couple;
-            if (tour.category === "barco") pix30 += pkg.couple * 0.3;
-          }
-        });
-      });
-
-      const left = state.budgetCap - total;
-      document.getElementById("budget-cap-lbl").textContent = fmtBRL(state.budgetCap);
-      document.getElementById("kpi-total").textContent = fmtBRL(total);
-      document.getElementById("kpi-pix").textContent = fmtBRL(pix30);
-      document.getElementById("kpi-left").textContent = fmtBRL(left);
-
-      const fill = document.getElementById("budget-fill");
-      const badge = document.getElementById("budget-status");
-      const pct = Math.min(100, Math.round((total / Math.max(1, state.budgetCap)) * 100));
-      fill.style.width = pct + "%";
-
-      if (total === 0) {
-        fill.style.background = "var(--primary)";
-        badge.className = "badge badge-neutral";
-        badge.textContent = "Escolha os passeios";
-      } else if (left >= 0) {
-        fill.style.background = "var(--ok)";
-        badge.className = "badge badge-ok";
-        badge.textContent = "Dentro do Teto ✅";
-      } else if (left >= -250) {
-        fill.style.background = "var(--warn)";
-        badge.className = "badge badge-warn";
-        badge.textContent = "No Limite ⚠️";
-      } else {
-        fill.style.background = "var(--bad)";
-        badge.className = "badge badge-bad";
-        badge.textContent = "Acima do Teto 🚨";
-      }
-    }
-
-    function badgeClass(tone) {
-      if (tone === "ok") return "badge badge-ok";
-      if (tone === "warn") return "badge badge-warn";
-      if (tone === "bad") return "badge badge-bad";
-      return "badge badge-neutral";
-    }
-
-    function renderCards() {
-      const grid = document.getElementById("cards-grid");
-      const agendaView = document.getElementById("agenda-view");
-      const filterRow = document.getElementById("filter-row");
-
-      if (activeTab === "agenda") {
-        grid.style.display = "none";
-        filterRow.style.display = "none";
-        agendaView.style.display = "block";
-        renderAgenda();
-        return;
-      }
-
-      grid.style.display = "grid";
-      filterRow.style.display = "flex";
-      agendaView.style.display = "none";
-      grid.innerHTML = "";
-
-      const list = TOURS.filter((tour) => {
-        if (activeTab !== "all" && tour.category !== activeTab) return false;
-        if (onlyCooler && !tour.cooler) return false;
-        if (onlyPicked) {
-          const any = tour.packages.some((p) => {
-            const st = getPkgState(p.id);
-            return st.picked || st.joao || st.anna;
-          });
-          if (!any) return false;
+        } else {
+          if (tx.payer === "anna") planned.anna += val;
+          else planned.joao += val;
         }
-        return true;
       });
 
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;">Nenhum passeio com esse filtro. Desmarque os filtros acima para ver todos.</div>`;
-        return;
-      }
-
-      list.forEach((tour) => {
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const slidesHtml = tour.photos
-          .map(
-            (ph, idx) => `
-          <div class="slide" data-src="${ph.src}" data-cap="${ph.cap}">
-            <img src="${ph.src}" alt="${ph.cap}" loading="lazy" />
-            <span class="slide-cap">${ph.cap}</span>
-            ${tour.photos.length > 1 ? `<span class="photo-count">${idx + 1}/${tour.photos.length} • deslize</span>` : ""}
-          </div>`
-          )
-          .join("");
-
-        const pkgsHtml = tour.packages
-          .map((pkg) => {
-            const st = getPkgState(pkg.id);
-            const hasConflict = st.picked && st.day && pkg.unavailableOn && pkg.unavailableOn.includes(st.day);
-            const dayOptions = DAYS.map((d) => `<option value="${d.id}" ${st.day === d.id ? "selected" : ""}>${d.label}</option>`).join("");
-            const estTxt = pkg.exact ? "" : " (est.)";
-            return `
-            <div class="pkg-item ${st.picked ? "selected" : ""}">
-              <div class="pkg-top">
-                <div class="pkg-name">${pkg.name}${estTxt}</div>
-                <div class="pkg-price">
-                  <span class="couple">${fmtBRL(pkg.couple)}</span>
-                  <span class="pp">${fmtBRL(pkg.pp)}/pessoa</span>
-                </div>
-              </div>
-              <div class="pkg-controls">
-                <button type="button" class="btn-pick ${st.picked ? "on" : ""}" data-act="pick" data-pkg="${pkg.id}">
-                  ${st.picked ? "✓ No Roteiro" : "+ Selecionar"}
-                </button>
-                <button type="button" class="btn-vote ${st.joao ? "on-joao" : ""}" data-act="joao" data-pkg="${pkg.id}">👍 João</button>
-                <button type="button" class="btn-vote ${st.anna ? "on-anna" : ""}" data-act="anna" data-pkg="${pkg.id}">💖 Anna</button>
-                <select class="day-select" data-act="day" data-pkg="${pkg.id}" aria-label="Escolher dia">${dayOptions}</select>
-              </div>
-              ${hasConflict ? `<div class="pkg-alert">⚠️ Atenção: operadora informou indisponibilidade em ${st.day}!</div>` : ""}
-            </div>`;
-          })
-          .join("");
-
-        card.innerHTML = `
-          <div class="carousel-wrap">
-            <div class="carousel">${slidesHtml}</div>
-          </div>
-          <div class="card-body">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">${tour.title}</h2>
-                <p class="card-sub">${tour.sub}</p>
-              </div>
-              <span class="${badgeClass(tour.badgeTone)}">${tour.badge}</span>
-            </div>
-
-            <div class="meta-grid">
-              <div><span class="lbl">Formato</span><strong>${tour.format}</strong></div>
-              <div><span class="lbl">Cooler</span><strong class="${tour.cooler ? "ok" : "bad"}">${tour.coolerText}</strong></div>
-              <div style="grid-column:1/-1"><span class="lbl">Pagamento</span><strong>${tour.payment}</strong></div>
-            </div>
-
-            <p class="card-notes">${tour.notes}</p>
-            <div class="pkg-list">${pkgsHtml}</div>
-          </div>
-        `;
-
-        card.querySelectorAll(".slide").forEach((s) => {
-          s.addEventListener("click", () => {
-            document.getElementById("lightbox-img").src = s.dataset.src;
-            document.getElementById("lightbox-cap").textContent = s.dataset.cap;
-            document.getElementById("lightbox-modal").classList.add("open");
-          });
-        });
-
-        card.querySelectorAll("[data-act='pick']").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const st = getPkgState(btn.dataset.pkg);
-            st.picked = !st.picked;
-            if (st.picked) st[state.who] = true;
-            saveChange();
-            renderCards();
-          });
-        });
-
-        card.querySelectorAll("[data-act='joao'], [data-act='anna']").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const who = btn.dataset.act;
-            const st = getPkgState(btn.dataset.pkg);
-            st[who] = !st[who];
-            saveChange();
-            renderCards();
-          });
-        });
-
-        card.querySelectorAll("[data-act='day']").forEach((sel) => {
-          sel.addEventListener("change", () => {
-            const st = getPkgState(sel.dataset.pkg);
-            st.day = sel.value;
-            if (sel.value && !st.picked) st.picked = true;
-            saveChange();
-            renderCards();
-          });
-        });
-
-        grid.appendChild(card);
-      });
-    }
-
-    function renderAgenda() {
-      const container = document.getElementById("agenda-view");
-      const picked = getSelectedList().filter((x) => x.st.picked);
-      const votedOnly = getSelectedList().filter((x) => !x.st.picked);
-
-      let html = `<div class="panel-card"><h2>Escolhidos para o Roteiro (${picked.length})</h2>`;
-      if (picked.length === 0) {
-        html += `<p style="font-size:13px;color:var(--muted);margin:0;">Nenhum passeio marcado como "+ Selecionar" ainda. Volte nas abas anteriores e marquem juntos!</p>`;
-      } else {
-        const sorted = [...picked].sort((a, b) => (a.st.day || "99").localeCompare(b.st.day || "99"));
-        html += sorted
-          .map(
-            (item) => `
-          <div class="day-row">
-            <h3>
-              <span>${item.st.day || "Dia a definir"} — ${item.tour.title}</span>
-              <span style="color:var(--primary);">${fmtBRL(item.pkg.couple)}</span>
-            </h3>
-            <div style="font-size:12px;color:var(--muted);">
-              ${item.pkg.name} •
-              ${item.st.joao ? "👍 João " : ""}${item.st.anna ? "💖 Anna" : ""}
-              ${item.st.day && item.pkg.unavailableOn && item.pkg.unavailableOn.includes(item.st.day) ? `<div style="color:var(--bad);font-weight:700;margin-top:4px;">⚠️ Conflito: indisponível em ${item.st.day}!</div>` : ""}
-            </div>
-          </div>`
-          )
-          .join("");
-      }
-      html += `</div>`;
-
-      if (votedOnly.length > 0) {
-        html += `<div class="panel-card"><h2>Favoritados (Sem selecionar ainda: ${votedOnly.length})</h2>`;
-        html += votedOnly
-          .map(
-            (item) => `
-          <div class="day-row">
-            <div style="font-size:13px;font-weight:700;">${item.tour.title} — ${item.pkg.name} (${fmtBRL(item.pkg.couple)})</div>
-            <div style="font-size:12px;color:var(--muted);">${item.st.joao ? "👍 João " : ""}${item.st.anna ? "💖 Anna" : ""}</div>
-          </div>`
-          )
-          .join("");
-        html += `</div>`;
-      }
-
-      html += `
-        <div class="panel-card">
-          <h2>Tábua de Marés &amp; Lembretes (03–08/01/2027)</h2>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Café da Pousada Lua Clara: <strong>08h00–10h00</strong>. Para Trindade (35–50 min), marcar barco privativo às 09h30–10h00. Escunas saem às 10h30–11h00 do Cais.</p>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Dia</th><th>Maré Alta</th><th>Maré Baixa</th><th>Dica</th></tr></thead>
-              <tbody>
-                ${TIDES.map((t) => `<tr><td><strong>${t.day}</strong></td><td>${t.high}</td><td>${t.low}</td><td>${t.tip}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-      container.innerHTML = html;
-    }
-
-    function buildExportPayload() {
-      const selected = [];
-      const favorites = [];
-      let total = 0;
-      let pix30 = 0;
-
-      TOURS.forEach((tour) => {
-        tour.packages.forEach((pkg) => {
-          const st = getPkgState(pkg.id);
-          if (st.picked) {
-            total += pkg.couple;
-            if (tour.category === "barco") pix30 += pkg.couple * 0.3;
-            selected.push({
-              operadora: tour.title,
-              pacote: pkg.name,
-              dia: st.day || "A definir",
-              valorCasal: pkg.couple,
-              estimado: !pkg.exact,
-              votos: { joao: st.joao, anna: st.anna }
-            });
-          } else if (st.joao || st.anna) {
-            favorites.push({
-              operadora: tour.title,
-              pacote: pkg.name,
-              valorCasal: pkg.couple,
-              votos: { joao: st.joao, anna: st.anna }
-            });
-          }
-        });
-      });
+      const ccNow = b.ccInitialAfterDeposits - spentNew.cc;
+      const porqNow = b.porquinhoParaty - spentNew.porquinho;
+      const flashNow = b.flash - spentNew.flash;
+      const totalJoaoNow = ccNow + porqNow + flashNow;
+      const projJoaoEnd = totalJoaoNow - planned.joao;
 
       return {
-        geradoEm: new Date().toISOString(),
-        viagem: "Paraty 03-08/01/2027",
-        tetoConfigurado: state.budgetCap,
-        totalSelecionadoCasal: total,
-        sinalPix30Barcos: pix30,
-        selecionados: selected,
-        favoritosNaoSelecionados: favorites
+        ccNow,
+        porqNow,
+        flashNow,
+        totalJoaoNow,
+        projJoaoEnd,
+        paid,
+        planned,
+        couplePaid: paid.joao + paid.anna,
+        couplePlanned: planned.joao + planned.anna,
+        coupleAll: paid.joao + paid.anna + planned.joao + planned.anna
       };
     }
 
-    function buildSummaryText() {
-      const p = buildExportPayload();
-      const lines = [
-        `🌴 *Escolhas de Paraty (03–08/01/2027)*`,
-        `Total selecionado: *${fmtBRL(p.totalSelecionadoCasal)}* (Sinal 30% barcos: *${fmtBRL(p.sinalPix30Barcos)}*)`,
-        ""
+    function methodLabel(m) {
+      if (m === "cc") return "João • CC Inter";
+      if (m === "porquinho") return "João • Porquinho";
+      if (m === "flash") return "João • Flash";
+      return "Anna";
+    }
+
+    function renderExpenses() {
+      const t = computeTotals();
+      document.getElementById("bal-cc").textContent = fmt(t.ccNow);
+      document.getElementById("bal-porquinho").textContent = fmt(t.porqNow);
+      document.getElementById("bal-flash").textContent = fmt(t.flashNow);
+      document.getElementById("bal-total-joao").textContent = fmt(t.totalJoaoNow);
+      document.getElementById("bal-proj-joao").textContent = `Sobra proj.: ${fmt(t.projJoaoEnd)}`;
+      document.getElementById("bal-proj-joao").className = "kpi-sub " + (t.projJoaoEnd >= 0 ? "ok-txt" : "bad-txt");
+
+      document.getElementById("sum-anna-paid").textContent = fmt(t.paid.anna);
+      document.getElementById("sum-anna-plan").textContent = fmt(t.planned.anna);
+      document.getElementById("sum-couple-paid").textContent = fmt(t.couplePaid);
+      document.getElementById("sum-couple-paid-sub").textContent = `Anna ${fmt(t.paid.anna)} + João ${fmt(t.paid.joao)}`;
+      document.getElementById("sum-couple-all").textContent = fmt(t.coupleAll);
+      document.getElementById("sum-couple-plan-sub").textContent = `Previsto restante: ${fmt(t.couplePlanned)}`;
+
+      document.getElementById("planned-total-badge").textContent = fmt(t.couplePlanned);
+      document.getElementById("paid-total-badge").textContent = fmt(t.couplePaid);
+
+      const plannedItems = appState.expenses.filter((x) => x.status === "planned");
+      const paidItems = [...appState.expenses.filter((x) => x.status === "paid")].reverse();
+
+      // Atualiza dropdown de abate no formulário
+      const deductSel = document.getElementById("tx-deduct");
+      deductSel.innerHTML = `<option value="">Não abater (gasto adicional)</option>` +
+        plannedItems.map((p) => `<option value="${p.id}">Abater de: ${p.title} (${fmt(p.amount)})</option>`).join("");
+
+      const plannedEl = document.getElementById("planned-list");
+      plannedEl.innerHTML = plannedItems.length === 0
+        ? `<p style="font-size:12px;color:var(--muted);margin:0;">Tudo quitado — nenhum previsto restante! 🎉</p>`
+        : plannedItems.map((tx) => `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-title">${tx.title}</div>
+              <div class="tx-meta">
+                <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
+                <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amt warn-txt">${fmt(tx.amount)}</div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn ok" data-pay="${tx.id}">✓ Pagar</button>
+                <button type="button" class="mini-btn" data-edit="${tx.id}">✏️</button>
+                <button type="button" class="mini-btn" data-del="${tx.id}">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+      const paidEl = document.getElementById("paid-list");
+      paidEl.innerHTML = paidItems.map((tx) => `
+        <div class="tx-item">
+          <div class="tx-main">
+            <div class="tx-title">${tx.title}</div>
+            <div class="tx-meta">
+              <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
+              <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
+              ${tx.prePaid ? `<span class="badge badge-ok">Já descontado do inicial</span>` : ""}
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amt ok-txt">${fmt(tx.amount)}</div>
+            <div class="tx-actions">
+              <button type="button" class="mini-btn" data-del="${tx.id}">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      plannedEl.querySelectorAll("[data-pay]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appState.expenses.find((x) => x.id === btn.dataset.pay);
+          if (!item) return;
+          const raw = prompt(`Confirmar valor pago para "${item.title}" (R$):`, String(item.amount).replace(".", ","));
+          if (raw === null) return;
+          const val = parseFloat(raw.replace(/\./g, "").replace(",", "."));
+          if (isNaN(val) || val < 0) { showToast("Valor inválido"); return; }
+          item.amount = val;
+          item.status = "paid";
+          item.prePaid = false;
+          saveState();
+          showToast("Marcado como pago!");
+        });
+      });
+
+      plannedEl.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appState.expenses.find((x) => x.id === btn.dataset.edit);
+          if (!item) return;
+          const raw = prompt(`Novo valor previsto para "${item.title}" (R$):`, String(item.amount).replace(".", ","));
+          if (raw === null) return;
+          const val = parseFloat(raw.replace(/\./g, "").replace(",", "."));
+          if (isNaN(val) || val < 0) { showToast("Valor inválido"); return; }
+          item.amount = val;
+          saveState();
+          showToast("Previsão atualizada!");
+        });
+      });
+
+      document.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appState.expenses.find((x) => x.id === btn.dataset.del);
+          if (!item) return;
+          if (!confirm(`Remover "${item.title}"?`)) return;
+          appState.expenses = appState.expenses.filter((x) => x.id !== btn.dataset.del);
+          saveState();
+          showToast("Item removido");
+        });
+      });
+    }
+
+    function renderRoteiro() {
+      const el = document.getElementById("tab-roteiro");
+      el.innerHTML = OFFICIAL_ITINERARY.map((d) => {
+        const slides = d.photos.map((ph, i) => `
+          <div class="slide" data-src="${ph.src}" data-cap="${ph.cap}">
+            <img src="${ph.src}" alt="${ph.cap}" loading="lazy" />
+            <span class="slide-cap">${ph.cap}</span>
+            ${d.photos.length > 1 ? `<span class="photo-count">${i + 1}/${d.photos.length} • deslize</span>` : ""}
+          </div>
+        `).join("");
+        const steps = d.steps.map((s) => `<div class="timeline-row"><span class="time-chip">${s.t}</span>${s.txt}</div>`).join("");
+        return `
+          <article class="day-card">
+            <div class="carousel">${slides}</div>
+            <div class="day-head">
+              <h2 style="margin:0;">${d.day}</h2>
+              <span class="badge ${d.badgeClass}">${d.badge}</span>
+            </div>
+            <div class="day-body">
+              ${steps}
+              ${d.mapUrl ? `<a class="map-link" href="${d.mapUrl}" target="_blank" rel="noopener">${d.mapLabel} →</a>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+      attachLightbox(el);
+    }
+
+    function renderGaleria() {
+      const el = document.getElementById("tab-galeria");
+      const gallery = [
+        { title: "Escuna Capitão Gancho (04/01)", photos: [{ src: "./assets/img/escuna_gancho.jpg", cap: "Escuna Capitão Gancho — saída 10h30 Cais de Turismo" }, { src: "./assets/img/brisa_piscina_esmeralda.jpg", cap: "Águas verdes da Baía de Paraty" }] },
+        { title: "Trindade — Tour Completo (05/01)", photos: [{ src: "./assets/img/isabelli_catalogo.jpg", cap: "Catálogo 6 praias (Isabelli)" }, { src: "./assets/img/praia_sono_barcos.jpg", cap: "Praia do Sono (parada p/ almoço)" }, { src: "./assets/img/ponta_trindade_piscina.jpg", cap: "Piscina Natural da Galheta" }, { src: "./assets/img/brisa_balanco.jpg", cap: "Águas cristalinas em Trindade" }] },
+        { title: "Cachoeiras Paraty-Cunha (06/01)", photos: [{ src: "./assets/img/cachoeira_paraty_1.jpg", cap: "Cachoeiras e poços na Mata Atlântica" }, { src: "./assets/img/cachoeira_paraty_2.jpg", cap: "Quedas d'água naturais" }] },
+        { title: "Centro Histórico & Maré Alta (07/01)", photos: [{ src: "./assets/img/centro_mare_alta.jpg", cap: "Maré alta invadindo as pedras (Lua Nova 14h11)" }, { src: "./assets/img/praia_pontal.jpg", cap: "Praia do Pontal" }, { src: "./assets/img/trindade_cachadaco_peixes.jpg", cap: "Piscina do Cachadaço (opção grátis)" }] }
       ];
-      if (p.selecionados.length === 0) {
-        lines.push("Nenhum passeio selecionado ainda.");
-      } else {
-        lines.push("*Selecionados no roteiro:*");
-        p.selecionados.forEach((s) => {
-          const v = [s.votos.joao ? "João👍" : "", s.votos.anna ? "Anna💖" : ""].filter(Boolean).join(" ");
-          lines.push(`- [${s.dia}] ${s.operadora} — ${s.pacote}: ${fmtBRL(s.valorCasal)}${v ? " (" + v + ")" : ""}`);
+      el.innerHTML = `<div class="grid-2">` + gallery.map((g) => `
+        <article class="day-card">
+          <div class="carousel">
+            ${g.photos.map((ph, i) => `
+              <div class="slide" data-src="${ph.src}" data-cap="${ph.cap}">
+                <img src="${ph.src}" alt="${ph.cap}" loading="lazy" />
+                <span class="slide-cap">${ph.cap}</span>
+                ${g.photos.length > 1 ? `<span class="photo-count">${i + 1}/${g.photos.length}</span>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="day-head"><h3 style="margin:0;">${g.title}</h3></div>
+        </article>
+      `).join("") + `</div>
+      <div class="card">
+        <h2>Tábua de Marés Oficial (03–08/01/2027)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dia</th><th>Maré Alta</th><th>Maré Baixa</th><th>Observação</th></tr></thead>
+            <tbody>${TIDES.map((t) => `<tr><td><strong>${t.day}</strong></td><td>${t.high}</td><td>${t.low}</td><td>${t.tip}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>`;
+      attachLightbox(el);
+    }
+
+    function attachLightbox(scope) {
+      scope.querySelectorAll(".slide").forEach((s) => {
+        s.addEventListener("click", () => {
+          document.getElementById("lightbox-img").src = s.dataset.src;
+          document.getElementById("lightbox-cap").textContent = s.dataset.cap;
+          document.getElementById("lightbox-modal").classList.add("open");
         });
-      }
-      if (p.favoritosNaoSelecionados.length > 0) {
-        lines.push("", "*Favoritados em dúvida:*");
-        p.favoritosNaoSelecionados.forEach((f) => {
-          const v = [f.votos.joao ? "João👍" : "", f.votos.anna ? "Anna💖" : ""].filter(Boolean).join(" ");
-          lines.push(`- ${f.operadora} — ${f.pacote}: ${fmtBRL(f.valorCasal)} (${v})`);
-        });
-      }
+      });
+    }
+
+    function buildSummaryText() {
+      const t = computeTotals();
+      const paidList = appState.expenses.filter((x) => x.status === "paid");
+      const planList = appState.expenses.filter((x) => x.status === "planned");
+      const lines = [
+        `🌴 *Paraty 2027 — Resumo Financeiro*`,
+        `• *João livre agora:* ${fmt(t.totalJoaoNow)} (CC ${fmt(t.ccNow)} | Porquinho ${fmt(t.porqNow)} | Flash ${fmt(t.flashNow)})`,
+        `• *Anna:* ${fmt(t.paid.anna)} pagos | ${fmt(t.planned.anna)} a pagar`,
+        `• *Casal:* ${fmt(t.couplePaid)} já gastos + ${fmt(t.couplePlanned)} previstos = *${fmt(t.coupleAll)}*`,
+        `• *Sobra proj. João:* ${fmt(t.projJoaoEnd)}`,
+        "",
+        "*Já gastos:*"
+      ];
+      paidList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
+      lines.push("", "*Previstos restantes:*");
+      planList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
       return lines.join("\n");
     }
 
-    function renderAll() {
-      document.getElementById("who-joao").className = state.who === "joao" ? "active-joao" : "";
-      document.getElementById("who-anna").className = state.who === "anna" ? "active-anna" : "";
-      updateSummary();
-      renderCards();
+    async function unlockWithPass(pass) {
+      const baseData = await decryptLedger(pass);
+      localStorage.setItem("paraty_couple_pass", pass);
+
+      // Checa #s= compartilhado via WhatsApp, senão localStorage, senão baseData
+      const hash = window.location.hash || "";
+      let loaded = null;
+      if (hash.startsWith("#s=")) {
+        try {
+          const parsed = decodeShare(hash.slice(3));
+          if (parsed && Array.isArray(parsed.expenses) && parsed.balances) {
+            loaded = parsed;
+            showToast("Gastos carregados do link compartilhado!");
+          }
+        } catch (e) {}
+      }
+      if (!loaded) {
+        try {
+          const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v2") || "null");
+          if (saved && Array.isArray(saved.expenses) && saved.balances) loaded = saved;
+        } catch (e) {}
+      }
+      appState = loaded || { balances: baseData.balances, expenses: baseData.expenses, updatedAt: null };
+      localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
+
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("app-shell").style.display = "block";
+      document.getElementById("dock-bar").style.display = "block";
+
+      renderExpenses();
+      renderRoteiro();
+      renderGaleria();
+      pullCloud(true);
+      clearInterval(syncTimer);
+      syncTimer = setInterval(() => pullCloud(true), 10000);
     }
 
-    // Eventos UI
-    document.getElementById("who-joao").addEventListener("click", () => {
-      state.who = "joao";
-      renderAll();
+    // Eventos
+    document.getElementById("unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("pin-input").value.trim();
+      const errEl = document.getElementById("unlock-err");
+      errEl.style.display = "none";
+      try {
+        await unlockWithPass(pass);
+      } catch (err) {
+        errEl.style.display = "block";
+      }
     });
-    document.getElementById("who-anna").addEventListener("click", () => {
-      state.who = "anna";
-      renderAll();
+
+    document.getElementById("lock-btn").addEventListener("click", () => {
+      localStorage.removeItem("paraty_couple_pass");
+      location.reload();
     });
 
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.dataset.tab;
         document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-        renderCards();
+        document.getElementById("tab-gastos").style.display = activeTab === "gastos" ? "block" : "none";
+        document.getElementById("tab-roteiro").style.display = activeTab === "roteiro" ? "block" : "none";
+        document.getElementById("tab-galeria").style.display = activeTab === "galeria" ? "block" : "none";
       });
     });
 
-    document.getElementById("only-cooler").addEventListener("change", (e) => {
-      onlyCooler = e.target.checked;
-      renderCards();
-    });
-    document.getElementById("only-picked").addEventListener("change", (e) => {
-      onlyPicked = e.target.checked;
-      renderCards();
-    });
-
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      if (confirm("Limpar todas as seleções e votos?")) {
-        state.items = {};
-        saveChange();
-        renderAll();
-        showToast("Seleções limpas");
+    document.getElementById("tx-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("tx-title").value.trim();
+      const rawAmt = document.getElementById("tx-amount").value.trim().replace(/\./g, "").replace(",", ".");
+      const amount = parseFloat(rawAmt);
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast("Informe descrição e valor válido");
+        return;
       }
+      const method = document.getElementById("tx-method").value;
+      const payer = method === "anna" ? "anna" : "joao";
+      const cat = document.getElementById("tx-cat").value;
+      const date = document.getElementById("tx-day").value;
+      const deductId = document.getElementById("tx-deduct").value;
+
+      if (deductId) {
+        const target = appState.expenses.find((x) => x.id === deductId);
+        if (target && target.status === "planned") {
+          target.amount = Math.max(0, Number((target.amount - amount).toFixed(2)));
+          if (target.amount === 0) {
+            appState.expenses = appState.expenses.filter((x) => x.id !== deductId);
+          }
+        }
+      }
+
+      appState.expenses.push({
+        id: "tx-" + Date.now(),
+        date,
+        title,
+        cat,
+        payer,
+        method,
+        amount,
+        status: "paid",
+        prePaid: false
+      });
+
+      document.getElementById("tx-title").value = "";
+      document.getElementById("tx-amount").value = "";
+      saveState();
+      showToast("Gasto salvo!");
     });
 
     document.getElementById("close-lightbox-btn").addEventListener("click", () => {
@@ -1345,54 +1158,46 @@
       if (e.target.id === "lightbox-modal") e.target.classList.remove("open");
     });
 
-    // Compartilhar link atualizado com Anna no WhatsApp
     document.getElementById("share-wa-btn").addEventListener("click", async () => {
-      persistLocalAndHash();
-      const url = window.location.href;
-      const text = buildSummaryText() + "\n\nAbre aqui no iPhone para ver e marcar os seus:\n" + url;
+      saveState();
+      const text = buildSummaryText() + "\n\n📲 Abrir atualizado no iPhone:\n" + window.location.href;
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "Paraty 2027 — Passeios", text });
-          return;
-        } catch (e) {}
+        try { await navigator.share({ title: "Paraty 2027 — Gastos", text }); return; } catch (e) {}
       }
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     });
 
-    // Copiar resumo para colar no chat do Antigravity
     document.getElementById("copy-ai-btn").addEventListener("click", async () => {
-      const txt = buildSummaryText() + "\n\n```json\n" + JSON.stringify(buildExportPayload(), null, 2) + "\n```";
+      const txt = buildSummaryText();
       try {
         await navigator.clipboard.writeText(txt);
-        showToast("Resumo copiado! Só colar no chat.");
+        showToast("Resumo copiado!");
       } catch (e) {
-        prompt("Copie o resumo abaixo:", txt);
+        prompt("Copie o resumo:", txt);
       }
     });
 
-    // Exportar JSON (iOS Share Sheet ou Download)
     document.getElementById("export-json-btn").addEventListener("click", async () => {
-      const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
-      const fileName = "paraty_escolhas_casal.json";
+      const payload = JSON.stringify({ ...appState, resumo: computeTotals() }, null, 2);
+      const name = "paraty_gastos_casal.json";
       try {
-        const file = new File([jsonStr], fileName, { type: "application/json" });
+        const file = new File([payload], name, { type: "application/json" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: "Escolhas Paraty 2027" });
+          await navigator.share({ files: [file], title: "Gastos Paraty 2027" });
           return;
         }
       } catch (e) {}
-      const blob = new Blob([jsonStr], { type: "application/json" });
+      const blob = new Blob([payload], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = fileName;
+      a.download = name;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast("Arquivo JSON baixado!");
+      showToast("JSON exportado!");
     });
 
-    // Modal Sync / Config
+    // Modal Tempo Real
     document.getElementById("open-sync-btn").addEventListener("click", () => {
-      document.getElementById("cfg-budget").value = state.budgetCap;
       document.getElementById("cfg-worker").value = localStorage.getItem("paraty_worker_url") || "";
       document.getElementById("cfg-pin").value = localStorage.getItem("paraty_worker_pin") || "";
       document.getElementById("sync-modal").classList.add("open");
@@ -1401,25 +1206,37 @@
       document.getElementById("sync-modal").classList.remove("open");
     });
     document.getElementById("save-sync-btn").addEventListener("click", () => {
-      const cap = Number(document.getElementById("cfg-budget").value || 1150);
-      if (cap >= 200) state.budgetCap = cap;
       const w = document.getElementById("cfg-worker").value.trim();
       const p = document.getElementById("cfg-pin").value.trim();
       if (w) localStorage.setItem("paraty_worker_url", w); else localStorage.removeItem("paraty_worker_url");
       if (p) localStorage.setItem("paraty_worker_pin", p); else localStorage.removeItem("paraty_worker_pin");
       document.getElementById("sync-modal").classList.remove("open");
-      persistLocalAndHash();
-      renderAll();
       pullCloud(false);
-      showToast("Configurações salvas!");
     });
     document.getElementById("pull-now-btn").addEventListener("click", () => pullCloud(false));
+    document.getElementById("reset-data-btn").addEventListener("click", async () => {
+      if (!confirm("Restaurar os gastos/saldos iniciais e apagar lançamentos locais?")) return;
+      localStorage.removeItem("paraty_trip_ledger_v2");
+      history.replaceState(null, "", window.location.pathname);
+      const pass = localStorage.getItem("paraty_couple_pass");
+      if (pass) await unlockWithPass(pass);
+      document.getElementById("sync-modal").classList.remove("open");
+      showToast("Dados iniciais restaurados!");
+    });
 
-    // Inicialização
-    loadInitialState();
-    renderAll();
-    pullCloud(true);
-    syncTimer = setInterval(() => pullCloud(true), 10000);
+    // Auto-unlock se código já estiver salvo neste aparelho
+    (async function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
+      const savedPass = localStorage.getItem("paraty_couple_pass");
+      if (savedPass) {
+        try {
+          await unlockWithPass(savedPass);
+        } catch (e) {
+          localStorage.removeItem("paraty_couple_pass");
+        }
+      }
+    })();
   </script>
 </body>
 </html>
