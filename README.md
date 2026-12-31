@@ -1,19 +1,12 @@
-# Guia de Passeios — Paraty (03 a 08/01/2027)
+# Paraty 2027 — Roteiro & Controle de Gastos do Casal
 
-Web App leve otimizado para **iPhone (Safari)** para o casal visualizar fotos reais, comparar preços, votar e montar o roteiro de passeios em Paraty.
+Web App mobile-first otimizado para **iPhone (Safari)** com proteção por código do casal (`AES-256-GCM`), roteiro fechado (`03–08/01/2027`), controle de caixas e sincronização em tempo real opcional via **Cloudflare Workers + KV (plano grátis)**.
 
-## 1. Hospedagem Gratuita (GitHub Pages)
-1. Subir esta pasta em um repositório GitHub (ex.: `paraty-passeios`).
-2. Ativar **Settings → Pages → Deploy from branch (`main` / `/root`)**.
-3. Abrir o link `https://<usuario>.github.io/paraty-passeios/` no Safari do iPhone → **Compartilhar → Adicionar à Tela de Início**.
-
-## 2. Como Compartilhar e Enviar para a IA
-- **Entre os 2 iPhones (sem backend):** cada toque atualiza a URL (`#s=...`). Toque em **Enviar p/ Anna (WhatsApp)** para mandar o link atualizado com tudo marcado.
-- **Enviar para o Antigravity:** toque em **Exportar JSON** (gera `paraty_escolhas_casal.json`) ou **Copiar Resumo** e envie no chat.
-
-## 3. Tempo Real Automático (Opcional — Cloudflare Worker + KV Grátis)
-Para sincronização automática entre os 2 celulares e leitura direta pela IA:
-1. No painel da Cloudflare, crie um Worker com o código de `cloudflare-worker/worker.js`.
-2. Crie um **KV Namespace** e faça binding com o nome `PARATY_KV`.
-3. Adicione a variável/secret `COUPLE_PIN` (ex.: código do casal).
-4. No app, toque em **Sync ⚙️** e informe a URL do Worker + o PIN.
+## Passo a Passo — Tempo Real Grátis na Cloudflare
+1. Crie/entre em **https://dash.cloudflare.com** (plano Free).
+2. No menu lateral: **Storage & Databases → Workers KV → Create** (nome: `PARATY_KV`).
+3. No menu lateral: **Compute (Workers) → Workers & Pages → Create → Create Worker** (nome ex.: `paraty-sync`) → **Deploy** → **Edit code**.
+4. Apague o código de exemplo e cole o conteúdo de `cloudflare-worker/worker.js` → clique em **Deploy**.
+5. No Worker criado: **Settings → Bindings → Add → KV Namespace** → Variable name: `PARATY_KV` → escolha o namespace criado.
+6. Ainda em **Settings → Variables and Secrets → Add** → Type: `Secret`, Variable name: `COUPLE_PIN`, Value: uma senha escolhida por vocês → **Deploy**.
+7. No app (`https://jgapadua.github.io/paraty-passeios/`), toque em **Tempo Real** no topo e cole a URL do Worker (`https://paraty-sync.<seu-usuario>.workers.dev`) e o `COUPLE_PIN` nos 2 iPhones.

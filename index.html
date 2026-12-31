@@ -137,7 +137,6 @@
     .tab.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -165,7 +164,27 @@
     .badge-anna { background: var(--anna-bg); color: var(--anna-ink); }
     .badge-ok { background: var(--ok-bg); color: var(--ok); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad); }
     .badge-neutral { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+    .payer-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .payer-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .payer-btn.active-joao { background: var(--joao-bg); color: var(--joao-ink); border-color: var(--joao-ink); }
+    .payer-btn.active-anna { background: var(--anna-bg); color: var(--anna-ink); border-color: var(--anna-ink); }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-full { grid-column: 1 / -1; }
@@ -193,7 +212,8 @@
     }
     .tx-main { min-width: 0; flex: 1; }
     .tx-title { font-size: 13px; font-weight: 700; }
-    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tx-note { font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .tx-right { text-align: right; flex-shrink: 0; }
     .tx-amt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .tx-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; }
@@ -209,7 +229,6 @@
     }
     .mini-btn.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
 
-    /* Roteiro & Fotos */
     .day-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -227,7 +246,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .day-body { padding: 12px 14px; font-size: 13px; space-y: 8px; }
+    .day-body { padding: 12px 14px; font-size: 13px; }
     .timeline-row { padding: 5px 0; border-bottom: 1px dashed var(--border); }
     .timeline-row:last-child { border-bottom: none; }
     .time-chip { font-weight: 800; color: var(--primary); margin-right: 6px; font-variant-numeric: tabular-nums; }
@@ -251,43 +270,23 @@
     .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide-cap {
       position: absolute;
-      left: 8px;
-      bottom: 8px;
-      background: rgba(15, 23, 42, 0.74);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 8px;
+      left: 8px; bottom: 8px;
+      background: rgba(15, 23, 42, 0.74); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
     }
     .photo-count {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(15, 23, 42, 0.74);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(15, 23, 42, 0.74); color: #fff;
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
     }
-    .map-link {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      text-decoration: none;
-    }
+    .map-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--primary); text-decoration: none; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
     .dock {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
       z-index: 30;
@@ -336,13 +335,13 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Tela de Desbloqueio (protege saldos privados em repositório público) -->
+  <!-- Tela de Desbloqueio -->
   <div id="lock-screen" class="container">
     <div class="lock-wrap">
       <p class="eyebrow">03 a 08/01/2027 • Viagem do Casal</p>
       <h1 style="margin:6px 0 8px;">Paraty 2027</h1>
       <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">
-        Digite o código do casal para desbloquear o roteiro oficial, saldos e controle de gastos.
+        Digite o código do casal para desbloquear o roteiro oficial, saldos e lançador de gastos.
       </p>
       <form id="unlock-form" style="display:flex;flex-direction:column;gap:10px;">
         <input id="pin-input" type="password" autocomplete="off" placeholder="Código do casal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
@@ -360,8 +359,8 @@
           <p class="eyebrow">João &amp; Anna • 03 a 08/01/2027 (+ Cláudio 08–10/01)</p>
           <h1>Paraty 2027 — Roteiro &amp; Gastos</h1>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real</span></button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real OFF</span></button>
           <button type="button" class="pill-btn" id="lock-btn">🔒 Sair</button>
         </div>
       </div>
@@ -382,7 +381,7 @@
             <h2 style="margin:0;">Caixa do João</h2>
             <span class="badge badge-joao">Comida, Passeios &amp; Gasolina</span>
           </div>
-          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="kpi-grid">
             <div class="kpi">
               <div class="kpi-lbl">CC Inter (Livre)</div>
               <div class="kpi-val" id="bal-cc">R$ 0,00</div>
@@ -412,11 +411,11 @@
             <h2 style="margin:0;">Anna &amp; Total do Casal</h2>
             <span class="badge badge-anna">Anna = Pousada (1/2 + 2/2)</span>
           </div>
-          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="kpi-grid">
             <div class="kpi">
               <div class="kpi-lbl">Anna Já Pagou</div>
               <div class="kpi-val ok-txt" id="sum-anna-paid">R$ 0,00</div>
-              <div class="kpi-sub">Pousada 1/2 (13/11)</div>
+              <div class="kpi-sub">Inclui Pousada 1/2</div>
             </div>
             <div class="kpi">
               <div class="kpi-lbl">Anna Falta Pagar</div>
@@ -437,13 +436,23 @@
         </div>
       </div>
 
-      <!-- Formulário + Novo Gasto -->
+      <!-- Formulário + Lançar Saída de Dinheiro -->
       <div class="card" style="margin-top:12px;">
-        <h2>+ Lançar Gasto Real</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">+ Registrar Saída de Dinheiro</h2>
+          <span style="font-size:11px;color:var(--muted);">Planejados ou imprevistos</span>
+        </div>
+
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;">Quem gastou?</label>
+        <div class="payer-switch">
+          <button type="button" id="pick-payer-joao" class="payer-btn active-joao">👤 João</button>
+          <button type="button" id="pick-payer-anna" class="payer-btn">💖 Anna</button>
+        </div>
+
         <form id="tx-form" class="form-grid">
           <div class="field form-full">
-            <label for="tx-title">Descrição (ex: Almoço Praia do Sono, Gasolina, Sorvete)</label>
-            <input id="tx-title" type="text" required placeholder="O que pagaram?" />
+            <label for="tx-title">O que foi? (Descrição)</label>
+            <input id="tx-title" type="text" required placeholder="Ex: Almoço, Gasolina, Farmácia, Lembrancinha..." />
           </div>
           <div class="field">
             <label for="tx-amount">Valor (R$)</label>
@@ -462,31 +471,31 @@
             </select>
           </div>
           <div class="field">
-            <label for="tx-method">Quem pagou / Conta</label>
-            <select id="tx-method">
-              <option value="cc">João • CC Inter / Pix</option>
-              <option value="porquinho">João • Porquinho Paraty</option>
-              <option value="flash">João • Flash</option>
-              <option value="anna">Anna • Pousada / Outro</option>
-            </select>
+            <label for="tx-method">Saiu de onde?</label>
+            <select id="tx-method"></select>
           </div>
           <div class="field">
-            <label for="tx-cat">Categoria</label>
+            <label for="tx-cat">Tipo de saída</label>
             <select id="tx-cat">
               <option value="Comida/Sobremesa">Comida / Sobremesa</option>
               <option value="Gasolina">Gasolina</option>
               <option value="Pedágio/Estac.">Pedágio / Estac.</option>
               <option value="Passeios">Passeios</option>
               <option value="Pousada">Pousada</option>
-              <option value="Outros">Outros</option>
+              <option value="Compras">Compras / Mercado</option>
+              <option value="Outro">Outro</option>
             </select>
           </div>
           <div class="field form-full">
-            <label for="tx-deduct">Abater de um item previsto ("Vamos Gastar")?</label>
+            <label for="tx-deduct">Estava planejado?</label>
             <select id="tx-deduct"></select>
           </div>
-          <div class="form-full" style="display:flex;justify-content:flex-end;">
-            <button type="submit" class="btn-primary" style="width:100%;">Salvar Gasto</button>
+          <div class="field form-full">
+            <label for="tx-note">Observação / detalhe adicional (opcional)</label>
+            <input id="tx-note" type="text" placeholder="Ex: Posto Shell, Pix no restaurante, item imprevisto..." />
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn-primary" style="width:100%;">Salvar Lançamento</button>
           </div>
         </form>
       </div>
@@ -517,11 +526,89 @@
     <section id="tab-galeria" style="display:none;"></section>
   </div>
 
+  <!-- Dock inferior limpo (sem link gigante!) -->
   <div class="dock" id="dock-bar" style="display:none;">
     <div class="dock-inner">
-      <button type="button" class="dock-btn" id="share-wa-btn">📲 Enviar p/ Casal</button>
+      <button type="button" class="dock-btn" id="sync-now-dock-btn">🔄 Atualizar</button>
       <button type="button" class="dock-btn" id="copy-ai-btn">📋 Copiar Resumo</button>
       <button type="button" class="dock-btn primary" id="export-json-btn">⬇️ Exportar JSON</button>
+    </div>
+  </div>
+
+  <!-- Modal Editar Item (Previsto ou Pago) -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Editar Lançamento</h3>
+      <form id="edit-form" class="form-grid">
+        <input type="hidden" id="ed-id" />
+        <div class="field form-full">
+          <label for="ed-title">Descrição</label>
+          <input id="ed-title" type="text" required />
+        </div>
+        <div class="field">
+          <label for="ed-amount">Valor (R$)</label>
+          <input id="ed-amount" type="text" inputmode="decimal" required />
+        </div>
+        <div class="field">
+          <label for="ed-day">Dia</label>
+          <select id="ed-day">
+            <option value="03/01">03/01 (Dom)</option>
+            <option value="04/01">04/01 (Seg)</option>
+            <option value="05/01">05/01 (Ter)</option>
+            <option value="06/01">06/01 (Qua)</option>
+            <option value="07/01">07/01 (Qui)</option>
+            <option value="08/01">08/01 (Sex)</option>
+            <option value="03–08/01">03–08/01</option>
+            <option value="13/11">13/11</option>
+            <option value="31/12">31/12</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-payer">Quem pagou?</label>
+          <select id="ed-payer">
+            <option value="joao">João</option>
+            <option value="anna">Anna</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-method">Saiu de onde?</label>
+          <select id="ed-method">
+            <option value="cc">João • CC Inter / Pix</option>
+            <option value="porquinho">João • Porquinho Paraty</option>
+            <option value="flash">João • Flash</option>
+            <option value="joao_outro">João • Dinheiro / Outro</option>
+            <option value="anna">Anna • Cartão / Pix</option>
+            <option value="anna_dinheiro">Anna • Dinheiro / Outro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-cat">Tipo de saída</label>
+          <select id="ed-cat">
+            <option value="Comida/Sobremesa">Comida / Sobremesa</option>
+            <option value="Gasolina">Gasolina</option>
+            <option value="Pedágio/Estac.">Pedágio / Estac.</option>
+            <option value="Passeios">Passeios</option>
+            <option value="Pousada">Pousada</option>
+            <option value="Compras">Compras / Mercado</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-unplanned">Tipo</label>
+          <select id="ed-unplanned">
+            <option value="false">Planejado</option>
+            <option value="true">Não planejado (extra)</option>
+          </select>
+        </div>
+        <div class="field form-full">
+          <label for="ed-note">Observação</label>
+          <input id="ed-note" type="text" placeholder="Opcional" />
+        </div>
+        <div class="form-full" style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="pill-btn" id="close-edit-btn">Cancelar</button>
+          <button type="submit" class="btn-primary" style="padding:8px 14px;">Salvar Alteração</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -537,20 +624,24 @@
   <!-- Modal Tempo Real -->
   <div class="modal-backdrop" id="sync-modal">
     <div class="modal">
-      <h3>Sincronização Online em Tempo Real</h3>
+      <h3 style="margin:0 0 8px;">Tempo Real Entre os 2 iPhones (Cloudflare)</h3>
       <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
-        O GitHub Pages sozinho é estático (sem banco de dados). Para que tudo que um lançar apareça na hora no iPhone do outro sem mandar link no WhatsApp, conecte 1 <strong>Cloudflare Worker + KV gratuito</strong> (<code style="font-size:11px;">cloudflare-worker/worker.js</code> do repo):
+        Conectando seu Cloudflare Worker + KV gratuito, tudo que João ou Anna adicionarem, editarem ou apagarem aparece automaticamente no celular do outro em até 4 segundos.
       </p>
       <div class="field" style="margin-bottom:8px;">
         <label for="cfg-worker">URL do Cloudflare Worker</label>
         <input id="cfg-worker" type="url" placeholder="https://paraty-sync.seu-subdominio.workers.dev" />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="cfg-pin">PIN do Worker (`COUPLE_PIN`)</label>
-        <input id="cfg-pin" type="password" placeholder="Seu PIN configurado no Worker" />
+        <label for="cfg-pin">PIN do Worker (COUPLE_PIN)</label>
+        <input id="cfg-pin" type="password" placeholder="Seu PIN configurado na Cloudflare" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="pill-btn" id="reset-data-btn">Restaurar Padrão</button>
+        <button type="button" class="pill-btn" id="import-json-btn">⬆️ Importar JSON</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" style="display:none;" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-        <button type="button" class="pill-btn" id="reset-data-btn">Restaurar Padrão</button>
         <button type="button" class="pill-btn" id="pull-now-btn">Sincronizar Agora</button>
         <button type="button" class="pill-btn" id="close-sync-btn">Fechar</button>
         <button type="button" class="btn-primary" id="save-sync-btn" style="padding:7px 14px;font-size:12px;">Salvar</button>
@@ -559,7 +650,6 @@
   </div>
 
   <script>
-    // Dados financeiros iniciais criptografados com AES-256-GCM (PBKDF2 SHA-256, 100k iter)
     const ENCRYPTED_LEDGER = {
       salt: "Ipmtft2Lpx+DT1mzjiiQwQ==",
       iv: "RwOpvCO+yxbcayk3",
@@ -679,6 +769,7 @@
     ];
 
     let appState = null; // { balances, expenses, updatedAt }
+    let formPayer = "joao";
     let activeTab = "gastos";
     let syncTimer = null;
 
@@ -717,44 +808,53 @@
       return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
-    function encodeShare(obj) {
-      const bytes = new TextEncoder().encode(JSON.stringify(obj));
-      let bin = "";
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    // Mescla local + remoto por updatedAt (evita perda quando João e Anna lançam juntos)
+    function mergeExpenseLists(localList, remoteList) {
+      const map = new Map();
+      (localList || []).forEach((it) => { if (it && it.id) map.set(it.id, it); });
+      (remoteList || []).forEach((it) => {
+        if (!it || !it.id) return;
+        const prev = map.get(it.id);
+        if (!prev || (it.updatedAt || 0) >= (prev.updatedAt || 0)) {
+          map.set(it.id, it);
+        }
+      });
+      return Array.from(map.values());
     }
 
-    function decodeShare(str) {
-      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
-      while (b64.length % 4) b64 += "=";
-      const bin = atob(b64);
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }
-
-    function saveState() {
+    function saveState(forceReset = false) {
       appState.updatedAt = new Date().toISOString();
-      localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
-      try {
-        history.replaceState(null, "", "#s=" + encodeShare(appState));
-      } catch (e) {}
+      localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
       renderExpenses();
-      pushCloud();
+      pushCloud(forceReset);
     }
 
-    async function pushCloud() {
+    async function pushCloud(forceReset = false) {
       const worker = localStorage.getItem("paraty_worker_url") || "";
       const pin = localStorage.getItem("paraty_worker_pin") || "";
       if (!worker || !pin || !appState) return;
       const dot = document.getElementById("sync-dot");
+      const lbl = document.getElementById("sync-label");
       try {
         const res = await fetch(worker, {
           method: "PUT",
           headers: { "Content-Type": "application/json", "X-Couple-Pin": pin },
-          body: JSON.stringify(appState)
+          body: JSON.stringify({ ...appState, reset: forceReset })
         });
-        dot.className = res.ok ? "sync-dot on" : "sync-dot err";
-        if (res.ok) document.getElementById("sync-label").textContent = "Online ON";
+        if (res.ok) {
+          const merged = await res.json();
+          if (merged && Array.isArray(merged.expenses)) {
+            appState.expenses = merged.expenses;
+            appState.updatedAt = merged.updatedAt;
+            localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+            renderExpenses();
+          }
+          dot.className = "sync-dot on";
+          lbl.textContent = "Tempo Real ON";
+        } else {
+          dot.className = "sync-dot err";
+          lbl.textContent = "Erro PIN/Worker";
+        }
       } catch (e) {
         dot.className = "sync-dot err";
       }
@@ -764,28 +864,40 @@
       const worker = localStorage.getItem("paraty_worker_url") || "";
       const pin = localStorage.getItem("paraty_worker_pin") || "";
       const dot = document.getElementById("sync-dot");
+      const lbl = document.getElementById("sync-label");
       if (!worker || !pin || !appState) {
         dot.className = "sync-dot";
-        document.getElementById("sync-label").textContent = "Tempo Real";
+        lbl.textContent = "Tempo Real OFF";
+        if (!silent) showToast("Configure o Worker Cloudflare em 'Tempo Real'");
         return;
       }
       try {
         const res = await fetch(worker, { headers: { "X-Couple-Pin": pin }, cache: "no-store" });
         if (!res.ok) {
           dot.className = "sync-dot err";
+          lbl.textContent = "Erro PIN/Worker";
           if (!silent) showToast("Erro de PIN ou Worker");
           return;
         }
         const remote = await res.json();
         dot.className = "sync-dot on";
-        document.getElementById("sync-label").textContent = "Online ON";
-        if (remote && Array.isArray(remote.expenses) && (!appState.updatedAt || (remote.updatedAt && remote.updatedAt > appState.updatedAt))) {
-          appState = remote;
-          localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
-          renderExpenses();
-          if (!silent) showToast("Atualizado da nuvem!");
-        } else if (!silent) {
-          showToast("Tudo sincronizado!");
+        lbl.textContent = "Tempo Real ON";
+        if (remote && Array.isArray(remote.expenses) && remote.expenses.length > 0) {
+          const before = JSON.stringify(appState.expenses);
+          appState.expenses = mergeExpenseLists(appState.expenses, remote.expenses);
+          const after = JSON.stringify(appState.expenses);
+          if (before !== after) {
+            appState.updatedAt = remote.updatedAt || new Date().toISOString();
+            localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
+            renderExpenses();
+            if (!silent) showToast("Atualizado em tempo real!");
+          } else if (!silent) {
+            showToast("Tudo sincronizado!");
+          }
+        } else if (remote && Array.isArray(remote.expenses) && remote.expenses.length === 0) {
+          // Primeira carga: envia o estado inicial para o KV
+          await pushCloud(true);
+          if (!silent) showToast("Nuvem inicializada!");
         }
       } catch (e) {
         dot.className = "sync-dot err";
@@ -795,11 +907,12 @@
 
     function computeTotals() {
       const b = appState.balances;
-      let spentNew = { cc: 0, porquinho: 0, flash: 0, anna: 0 };
+      let spentNew = { cc: 0, porquinho: 0, flash: 0 };
       let paid = { joao: 0, anna: 0 };
       let planned = { joao: 0, anna: 0 };
 
       appState.expenses.forEach((tx) => {
+        if (tx.deleted) return;
         const val = Number(tx.amount) || 0;
         if (tx.status === "paid") {
           if (tx.payer === "anna") paid.anna += val;
@@ -837,7 +950,28 @@
       if (m === "cc") return "João • CC Inter";
       if (m === "porquinho") return "João • Porquinho";
       if (m === "flash") return "João • Flash";
-      return "Anna";
+      if (m === "joao_outro") return "João • Dinheiro/Outro";
+      if (m === "anna_dinheiro") return "Anna • Dinheiro/Outro";
+      return "Anna • Cartão/Pix";
+    }
+
+    function updateFormMethods() {
+      const sel = document.getElementById("tx-method");
+      if (formPayer === "joao") {
+        sel.innerHTML = `
+          <option value="cc">CC Inter / Pix</option>
+          <option value="porquinho">Porquinho Paraty</option>
+          <option value="flash">Flash Benefícios</option>
+          <option value="joao_outro">Dinheiro / Outro</option>
+        `;
+      } else {
+        sel.innerHTML = `
+          <option value="anna">Cartão / Pix Anna</option>
+          <option value="anna_dinheiro">Dinheiro / Outro</option>
+        `;
+      }
+      document.getElementById("pick-payer-joao").className = formPayer === "joao" ? "payer-btn active-joao" : "payer-btn";
+      document.getElementById("pick-payer-anna").className = formPayer === "anna" ? "payer-btn active-anna" : "payer-btn";
     }
 
     function renderExpenses() {
@@ -859,13 +993,13 @@
       document.getElementById("planned-total-badge").textContent = fmt(t.couplePlanned);
       document.getElementById("paid-total-badge").textContent = fmt(t.couplePaid);
 
-      const plannedItems = appState.expenses.filter((x) => x.status === "planned");
-      const paidItems = [...appState.expenses.filter((x) => x.status === "paid")].reverse();
+      const activeItems = appState.expenses.filter((x) => !x.deleted);
+      const plannedItems = activeItems.filter((x) => x.status === "planned");
+      const paidItems = [...activeItems.filter((x) => x.status === "paid")].reverse();
 
-      // Atualiza dropdown de abate no formulário
       const deductSel = document.getElementById("tx-deduct");
-      deductSel.innerHTML = `<option value="">Não abater (gasto adicional)</option>` +
-        plannedItems.map((p) => `<option value="${p.id}">Abater de: ${p.title} (${fmt(p.amount)})</option>`).join("");
+      deductSel.innerHTML = `<option value="">Não planejado (gasto extra / novo)</option>` +
+        plannedItems.map((p) => `<option value="${p.id}">Abater do previsto: ${p.title} (${fmt(p.amount)})</option>`).join("");
 
       const plannedEl = document.getElementById("planned-list");
       plannedEl.innerHTML = plannedItems.length === 0
@@ -874,6 +1008,7 @@
           <div class="tx-item">
             <div class="tx-main">
               <div class="tx-title">${tx.title}</div>
+              ${tx.note ? `<div class="tx-note">${tx.note}</div>` : ""}
               <div class="tx-meta">
                 <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
                 <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
@@ -895,15 +1030,18 @@
         <div class="tx-item">
           <div class="tx-main">
             <div class="tx-title">${tx.title}</div>
+            ${tx.note ? `<div class="tx-note">${tx.note}</div>` : ""}
             <div class="tx-meta">
               <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
               <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
-              ${tx.prePaid ? `<span class="badge badge-ok">Já descontado do inicial</span>` : ""}
+              ${tx.unplanned ? `<span class="badge badge-warn">Não planejado</span>` : ""}
+              ${tx.prePaid ? `<span class="badge badge-ok">Inicial</span>` : ""}
             </div>
           </div>
           <div class="tx-right">
             <div class="tx-amt ok-txt">${fmt(tx.amount)}</div>
             <div class="tx-actions">
+              <button type="button" class="mini-btn" data-edit="${tx.id}">✏️</button>
               <button type="button" class="mini-btn" data-del="${tx.id}">🗑️</button>
             </div>
           </div>
@@ -921,35 +1059,42 @@
           item.amount = val;
           item.status = "paid";
           item.prePaid = false;
+          item.updatedAt = Date.now();
           saveState();
           showToast("Marcado como pago!");
         });
       });
 
-      plannedEl.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = appState.expenses.find((x) => x.id === btn.dataset.edit);
-          if (!item) return;
-          const raw = prompt(`Novo valor previsto para "${item.title}" (R$):`, String(item.amount).replace(".", ","));
-          if (raw === null) return;
-          const val = parseFloat(raw.replace(/\./g, "").replace(",", "."));
-          if (isNaN(val) || val < 0) { showToast("Valor inválido"); return; }
-          item.amount = val;
-          saveState();
-          showToast("Previsão atualizada!");
-        });
+      document.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => openEditModal(btn.dataset.edit));
       });
 
       document.querySelectorAll("[data-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = appState.expenses.find((x) => x.id === btn.dataset.del);
           if (!item) return;
-          if (!confirm(`Remover "${item.title}"?`)) return;
-          appState.expenses = appState.expenses.filter((x) => x.id !== btn.dataset.del);
+          if (!confirm(`Apagar "${item.title}"?`)) return;
+          item.deleted = true;
+          item.updatedAt = Date.now();
           saveState();
-          showToast("Item removido");
+          showToast("Lançamento apagado");
         });
       });
+    }
+
+    function openEditModal(id) {
+      const item = appState.expenses.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("ed-id").value = item.id;
+      document.getElementById("ed-title").value = item.title;
+      document.getElementById("ed-amount").value = String(item.amount).replace(".", ",");
+      document.getElementById("ed-day").value = item.date;
+      document.getElementById("ed-payer").value = item.payer;
+      document.getElementById("ed-method").value = item.method;
+      document.getElementById("ed-cat").value = item.cat;
+      document.getElementById("ed-unplanned").value = item.unplanned ? "true" : "false";
+      document.getElementById("ed-note").value = item.note || "";
+      document.getElementById("edit-modal").classList.add("open");
     }
 
     function renderRoteiro() {
@@ -1026,8 +1171,9 @@
 
     function buildSummaryText() {
       const t = computeTotals();
-      const paidList = appState.expenses.filter((x) => x.status === "paid");
-      const planList = appState.expenses.filter((x) => x.status === "planned");
+      const active = appState.expenses.filter((x) => !x.deleted);
+      const paidList = active.filter((x) => x.status === "paid");
+      const planList = active.filter((x) => x.status === "planned");
       const lines = [
         `🌴 *Paraty 2027 — Resumo Financeiro*`,
         `• *João livre agora:* ${fmt(t.totalJoaoNow)} (CC ${fmt(t.ccNow)} | Porquinho ${fmt(t.porqNow)} | Flash ${fmt(t.flashNow)})`,
@@ -1037,7 +1183,7 @@
         "",
         "*Já gastos:*"
       ];
-      paidList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
+      paidList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)})${x.unplanned ? " [Extra]" : ""}: ${fmt(x.amount)}`));
       lines.push("", "*Previstos restantes:*");
       planList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
       return lines.join("\n");
@@ -1047,37 +1193,40 @@
       const baseData = await decryptLedger(pass);
       localStorage.setItem("paraty_couple_pass", pass);
 
-      // Checa #s= compartilhado via WhatsApp, senão localStorage, senão baseData
-      const hash = window.location.hash || "";
+      // Limpa qualquer hash antigo gigante na barra de endereço
+      if (window.location.hash) {
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+      }
+
       let loaded = null;
-      if (hash.startsWith("#s=")) {
-        try {
-          const parsed = decodeShare(hash.slice(3));
-          if (parsed && Array.isArray(parsed.expenses) && parsed.balances) {
-            loaded = parsed;
-            showToast("Gastos carregados do link compartilhado!");
-          }
-        } catch (e) {}
-      }
+      try {
+        const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v3") || "null");
+        if (saved && Array.isArray(saved.expenses) && saved.balances) loaded = saved;
+      } catch (e) {}
+
       if (!loaded) {
-        try {
-          const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v2") || "null");
-          if (saved && Array.isArray(saved.expenses) && saved.balances) loaded = saved;
-        } catch (e) {}
+        const nowTs = Date.now();
+        appState = {
+          balances: baseData.balances,
+          expenses: baseData.expenses.map((x, idx) => ({ ...x, updatedAt: nowTs + idx, unplanned: false, deleted: false, note: "" })),
+          updatedAt: null
+        };
+      } else {
+        appState = loaded;
       }
-      appState = loaded || { balances: baseData.balances, expenses: baseData.expenses, updatedAt: null };
-      localStorage.setItem("paraty_trip_ledger_v2", JSON.stringify(appState));
+      localStorage.setItem("paraty_trip_ledger_v3", JSON.stringify(appState));
 
       document.getElementById("lock-screen").style.display = "none";
       document.getElementById("app-shell").style.display = "block";
       document.getElementById("dock-bar").style.display = "block";
 
+      updateFormMethods();
       renderExpenses();
       renderRoteiro();
       renderGaleria();
       pullCloud(true);
       clearInterval(syncTimer);
-      syncTimer = setInterval(() => pullCloud(true), 10000);
+      syncTimer = setInterval(() => pullCloud(true), 4000);
     }
 
     // Eventos
@@ -1086,17 +1235,16 @@
       const pass = document.getElementById("pin-input").value.trim();
       const errEl = document.getElementById("unlock-err");
       errEl.style.display = "none";
-      try {
-        await unlockWithPass(pass);
-      } catch (err) {
-        errEl.style.display = "block";
-      }
+      try { await unlockWithPass(pass); } catch (err) { errEl.style.display = "block"; }
     });
 
     document.getElementById("lock-btn").addEventListener("click", () => {
       localStorage.removeItem("paraty_couple_pass");
       location.reload();
     });
+
+    document.getElementById("pick-payer-joao").addEventListener("click", () => { formPayer = "joao"; updateFormMethods(); });
+    document.getElementById("pick-payer-anna").addEventListener("click", () => { formPayer = "anna"; updateFormMethods(); });
 
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1118,23 +1266,24 @@
         return;
       }
       const method = document.getElementById("tx-method").value;
-      const payer = method === "anna" ? "anna" : "joao";
+      const payer = formPayer;
       const cat = document.getElementById("tx-cat").value;
       const date = document.getElementById("tx-day").value;
+      const note = document.getElementById("tx-note").value.trim();
       const deductId = document.getElementById("tx-deduct").value;
+      const now = Date.now();
 
       if (deductId) {
         const target = appState.expenses.find((x) => x.id === deductId);
-        if (target && target.status === "planned") {
+        if (target && target.status === "planned" && !target.deleted) {
           target.amount = Math.max(0, Number((target.amount - amount).toFixed(2)));
-          if (target.amount === 0) {
-            appState.expenses = appState.expenses.filter((x) => x.id !== deductId);
-          }
+          target.updatedAt = now;
+          if (target.amount === 0) target.deleted = true;
         }
       }
 
       appState.expenses.push({
-        id: "tx-" + Date.now(),
+        id: "tx-" + now + "-" + Math.random().toString(36).slice(2, 6),
         date,
         title,
         cat,
@@ -1142,13 +1291,46 @@
         method,
         amount,
         status: "paid",
-        prePaid: false
+        prePaid: false,
+        unplanned: !deductId,
+        note,
+        deleted: false,
+        updatedAt: now
       });
 
       document.getElementById("tx-title").value = "";
       document.getElementById("tx-amount").value = "";
+      document.getElementById("tx-note").value = "";
       saveState();
-      showToast("Gasto salvo!");
+      showToast("Saída registrada!");
+    });
+
+    document.getElementById("edit-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("ed-id").value;
+      const item = appState.expenses.find((x) => x.id === id);
+      if (!item) return;
+      const rawAmt = document.getElementById("ed-amount").value.trim().replace(/\./g, "").replace(",", ".");
+      const amount = parseFloat(rawAmt);
+      if (isNaN(amount) || amount < 0) { showToast("Valor inválido"); return; }
+
+      item.title = document.getElementById("ed-title").value.trim() || item.title;
+      item.amount = amount;
+      item.date = document.getElementById("ed-day").value;
+      item.payer = document.getElementById("ed-payer").value;
+      item.method = document.getElementById("ed-method").value;
+      item.cat = document.getElementById("ed-cat").value;
+      item.unplanned = document.getElementById("ed-unplanned").value === "true";
+      item.note = document.getElementById("ed-note").value.trim();
+      item.updatedAt = Date.now();
+
+      document.getElementById("edit-modal").classList.remove("open");
+      saveState();
+      showToast("Alteração salva!");
+    });
+
+    document.getElementById("close-edit-btn").addEventListener("click", () => {
+      document.getElementById("edit-modal").classList.remove("open");
     });
 
     document.getElementById("close-lightbox-btn").addEventListener("click", () => {
@@ -1158,14 +1340,7 @@
       if (e.target.id === "lightbox-modal") e.target.classList.remove("open");
     });
 
-    document.getElementById("share-wa-btn").addEventListener("click", async () => {
-      saveState();
-      const text = buildSummaryText() + "\n\n📲 Abrir atualizado no iPhone:\n" + window.location.href;
-      if (navigator.share) {
-        try { await navigator.share({ title: "Paraty 2027 — Gastos", text }); return; } catch (e) {}
-      }
-      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-    });
+    document.getElementById("sync-now-dock-btn").addEventListener("click", () => pullCloud(false));
 
     document.getElementById("copy-ai-btn").addEventListener("click", async () => {
       const txt = buildSummaryText();
@@ -1196,7 +1371,6 @@
       showToast("JSON exportado!");
     });
 
-    // Modal Tempo Real
     document.getElementById("open-sync-btn").addEventListener("click", () => {
       document.getElementById("cfg-worker").value = localStorage.getItem("paraty_worker_url") || "";
       document.getElementById("cfg-pin").value = localStorage.getItem("paraty_worker_pin") || "";
@@ -1214,27 +1388,58 @@
       pullCloud(false);
     });
     document.getElementById("pull-now-btn").addEventListener("click", () => pullCloud(false));
-    document.getElementById("reset-data-btn").addEventListener("click", async () => {
-      if (!confirm("Restaurar os gastos/saldos iniciais e apagar lançamentos locais?")) return;
-      localStorage.removeItem("paraty_trip_ledger_v2");
-      history.replaceState(null, "", window.location.pathname);
-      const pass = localStorage.getItem("paraty_couple_pass");
-      if (pass) await unlockWithPass(pass);
-      document.getElementById("sync-modal").classList.remove("open");
-      showToast("Dados iniciais restaurados!");
+
+    document.getElementById("import-json-btn").addEventListener("click", () => {
+      document.getElementById("import-json-file").click();
+    });
+    document.getElementById("import-json-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed && Array.isArray(parsed.expenses) && parsed.balances) {
+            appState = { balances: parsed.balances, expenses: parsed.expenses, updatedAt: new Date().toISOString() };
+            saveState(true);
+            document.getElementById("sync-modal").classList.remove("open");
+            showToast("JSON importado!");
+          } else {
+            showToast("JSON inválido");
+          }
+        } catch (err) {
+          showToast("Erro ao ler JSON");
+        }
+      };
+      r.readAsText(f);
     });
 
-    // Auto-unlock se código já estiver salvo neste aparelho
+    document.getElementById("reset-data-btn").addEventListener("click", async () => {
+      if (!confirm("Restaurar os gastos iniciais e apagar lançamentos extras?")) return;
+      const pass = localStorage.getItem("paraty_couple_pass");
+      if (!pass) return;
+      const baseData = await decryptLedger(pass);
+      const nowTs = Date.now();
+      appState = {
+        balances: baseData.balances,
+        expenses: baseData.expenses.map((x, idx) => ({ ...x, updatedAt: nowTs + idx, unplanned: false, deleted: false, note: "" })),
+        updatedAt: new Date().toISOString()
+      };
+      saveState(true);
+      document.getElementById("sync-modal").classList.remove("open");
+      showToast("Dados restaurados!");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && appState) pullCloud(true);
+    });
+
     (async function init() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
       const savedPass = localStorage.getItem("paraty_couple_pass");
       if (savedPass) {
-        try {
-          await unlockWithPass(savedPass);
-        } catch (e) {
-          localStorage.removeItem("paraty_couple_pass");
-        }
+        try { await unlockWithPass(savedPass); } catch (e) { localStorage.removeItem("paraty_couple_pass"); }
       }
     })();
   </script>
