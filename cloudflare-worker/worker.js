@@ -234,6 +234,10 @@ export default {
       });
     }
 
+    if (curTries > 0) {
+      try { await env.PARATY_KV.delete(rlKey); } catch (e) {}
+    }
+
     const action = url.searchParams.get("action") || "";
     const key = url.searchParams.get("room") || "paraty-jan-2027-v2";
 

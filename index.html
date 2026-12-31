@@ -942,6 +942,10 @@
           lbl.textContent = "Tempo Real ON (E2EE)";
           if (activeTab === "logs") loadLogsTab(true);
         } else {
+          if (res.status === 401 || res.status === 429) {
+            clearInterval(syncTimer);
+            syncTimer = null;
+          }
           dot.className = "sync-dot err";
           lbl.textContent = res.status === 429 ? "Bloqueado 15m" : "Erro PIN API";
         }
@@ -976,6 +980,10 @@
       try {
         const res = await fetch(`${worker}?${q.toString()}`, { headers: buildSyncHeaders(pin), cache: "no-store" });
         if (!res.ok) {
+          if (res.status === 401 || res.status === 429) {
+            clearInterval(syncTimer);
+            syncTimer = null;
+          }
           dot.className = "sync-dot err";
           lbl.textContent = res.status === 429 ? "Bloqueado 15m" : "Erro PIN API";
           if (!silent) showToast(res.status === 429 ? "Bloqueado 15 min por tentativas inválidas" : "PIN de API inválido");
@@ -1754,6 +1762,7 @@
       if (p) localStorage.setItem("paraty_worker_pin", p); else localStorage.removeItem("paraty_worker_pin");
       document.getElementById("sync-modal").classList.remove("open");
       pullCloud(false, true);
+      if (!syncTimer) syncTimer = setInterval(() => pullCloud(true), 4000);
     });
     document.getElementById("copy-invite-btn").addEventListener("click", async () => {
       const { pin } = getSyncConfig();
