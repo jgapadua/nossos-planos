@@ -1,8 +1,8 @@
-// Cloudflare Worker (Plano Grátis) Blindado (E2EE + KV + Banco SQL D1 paraty-db)
+// Cloudflare Worker (Plano Grátis) Blindado — Hub "Nossos Planos" (E2EE + KV + Banco SQL D1)
 // Hardening: CORS restrito, comparação em tempo constante, rate limit (5 erros = 15 min), zero texto claro na nuvem.
 // Bindings esperados:
-//   - KV Namespace: PARATY_KV
-//   - D1 Database:  PARATY_DB
+//   - KV Namespace: PLANOS_KV (renomeado no dashboard para NOSSOS_PLANOS_KV)
+//   - D1 Database:  PLANOS_DB (nossos-planos-db)
 //   - Secret:       COUPLE_PIN
 
 function getCorsHeaders(request) {
@@ -57,7 +57,7 @@ function extractClient(request, url, meta = {}) {
   const actor = String(meta.actor || request.headers.get("X-Actor") || url.searchParams.get("actor") || "desconhecido").slice(0, 40);
   const deviceId = String(meta.deviceId || request.headers.get("X-Device-Id") || url.searchParams.get("deviceId") || "").slice(0, 80);
   const platform = String(meta.platform || request.headers.get("X-Device-Platform") || url.searchParams.get("platform") || "").slice(0, 40);
-  const tab = String(meta.tab || request.headers.get("X-Current-Tab") || url.searchParams.get("tab") || "").slice(0, 40);
+  const tab = String(meta.tab || request.headers.get("X-Current-Tab") || url.searchParams.get("tab") || "").slice(0, 80);
   return {
     actor,
     deviceId: deviceId || ("anon-" + (ip || "unknown")),
@@ -117,7 +117,7 @@ async function insertLog(db, client, nowIso, ev) {
       client.country,
       client.isp,
       String(ev.eventType || "EVENT").slice(0, 40),
-      String(ev.tab || client.tab || "").slice(0, 40),
+      String(ev.tab || client.tab || "").slice(0, 80),
       String(ev.itemId || "").slice(0, 80),
       String(ev.summary || "").slice(0, 300),
       String(ev.details || "").slice(0, 2500)
@@ -125,48 +125,46 @@ async function insertLog(db, client, nowIso, ev) {
   } catch (e) {}
 }
 
-async function syncExpensesToD1(db, expenses, actor) {
-  if (!db || !Array.isArray(expenses) || expenses.length === 0) return;
+async function syncItemsToD1(db, items, actor, reset = false) {
+  if (!db) return;
   try {
+    if (reset) {
+      await db.prepare("DELETE FROM encrypted_items").run();
+    }
+    if (!Array.isArray(items) || items.length === 0) return;
     const stmt = db.prepare([
-      "INSERT INTO expenses (",
-      "  id, date, title, cat, payer, method, amount, status, pre_paid, unplanned, note, deleted, updated_at, updated_by",
-      ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO encrypted_items (id, updated_at, deleted, e2ee_json, updated_by)",
+      "VALUES (?, ?, ?, ?, ?)",
       "ON CONFLICT(id) DO UPDATE SET",
-      "  date = excluded.date, title = excluded.title, cat = excluded.cat, payer = excluded.payer,",
-      "  method = excluded.method, amount = excluded.amount, status = excluded.status, pre_paid = excluded.pre_paid,",
-      "  unplanned = excluded.unplanned, note = excluded.note, deleted = excluded.deleted, updated_at = excluded.updated_at,",
-      "  updated_by = CASE WHEN excluded.updated_at >= expenses.updated_at THEN excluded.updated_by ELSE expenses.updated_by END",
-      "WHERE excluded.updated_at >= expenses.updated_at"
+      "  updated_at = excluded.updated_at,",
+      "  deleted = excluded.deleted,",
+      "  e2ee_json = excluded.e2ee_json,",
+      "  updated_by = CASE WHEN excluded.updated_at >= encrypted_items.updated_at THEN excluded.updated_by ELSE encrypted_items.updated_by END",
+      "WHERE excluded.updated_at >= encrypted_items.updated_at"
     ].join(" "));
+
     const batch = [];
-    for (const ex of expenses) {
-      if (!ex || !ex.id) continue;
-      const isE2ee = Boolean(ex.e2ee && ex.e2ee.data);
+    for (const it of items) {
+      if (!it || !it.id || !it.e2ee || !it.e2ee.data) continue;
       batch.push(stmt.bind(
-        String(ex.id),
-        isE2ee ? "e2ee" : String(ex.date || ""),
-        isE2ee ? "[E2EE]" : String(ex.title || ""),
-        isE2ee ? "e2ee" : String(ex.cat || ""),
-        isE2ee ? "e2ee" : String(ex.payer || "joao"),
-        isE2ee ? "e2ee" : String(ex.method || "cc"),
-        isE2ee ? 0 : Number(ex.amount || 0),
-        ex.deleted ? "deleted" : (isE2ee ? "e2ee" : String(ex.status || "planned")),
-        isE2ee ? 0 : (ex.prePaid ? 1 : 0),
-        isE2ee ? 0 : (ex.unplanned ? 1 : 0),
-        isE2ee ? JSON.stringify(ex.e2ee) : String(ex.note || ""),
-        ex.deleted ? 1 : 0,
-        Number(ex.updatedAt || Date.now()),
+        String(it.id).slice(0, 120),
+        Number(it.updatedAt || Date.now()),
+        it.deleted ? 1 : 0,
+        JSON.stringify(it.e2ee),
         String(actor || "")
       ));
     }
-    if (batch.length > 0) await db.batch(batch);
+    for (let i = 0; i < batch.length; i += 45) {
+      await db.batch(batch.slice(i, i + 45));
+    }
   } catch (e) {}
 }
 
 export default {
   async fetch(request, env) {
     const cors = getCorsHeaders(request);
+    const kv = env.PLANOS_KV || env.PARATY_KV;
+    const db = env.PLANOS_DB || env.PARATY_DB;
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
@@ -193,10 +191,9 @@ export default {
     const baseClient = extractClient(request, url);
     const rlKey = "rl:" + (baseClient.ip || "unknown");
 
-    // Checa se IP já está em bloqueio de 15 min ANTES de qualquer escrita no D1 (anti-flood)
     let curTries = 0;
     try {
-      curTries = Number((await env.PARATY_KV.get(rlKey)) || "0");
+      curTries = Number((await kv.get(rlKey)) || "0");
     } catch (e) {}
 
     if (curTries >= 5) {
@@ -210,11 +207,10 @@ export default {
     if (!timingSafeEqualStr(pin, expectedPin)) {
       const tries = curTries + 1;
       try {
-        await env.PARATY_KV.put(rlKey, String(tries), { expirationTtl: 900 });
+        await kv.put(rlKey, String(tries), { expirationTtl: 900 });
       } catch (e) {}
 
-      // Grava apenas até o 5º erro (quando atinge o bloqueio) para não causar spam no D1
-      await insertLog(env.PARATY_DB, { ...baseClient, actor: "desconhecido" }, nowIso, {
+      await insertLog(db, { ...baseClient, actor: "desconhecido" }, nowIso, {
         eventType: tries >= 5 ? "RATE_LIMIT" : "AUTH_FAIL",
         summary: tries >= 5
           ? "IP bloqueado por 15 min após 5 tentativas inválidas"
@@ -235,24 +231,24 @@ export default {
     }
 
     if (curTries > 0) {
-      try { await env.PARATY_KV.delete(rlKey); } catch (e) {}
+      try { await kv.delete(rlKey); } catch (e) {}
     }
 
     const action = url.searchParams.get("action") || "";
-    const key = url.searchParams.get("room") || "paraty-jan-2027-v2";
+    const key = url.searchParams.get("room") || "nossos-planos-v1";
 
     if (request.method === "GET" && action === "logs") {
       if (url.searchParams.get("presence") === "1") {
-        await upsertSession(env.PARATY_DB, baseClient, nowIso, false);
+        await upsertSession(db, baseClient, nowIso, false);
       }
-      const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "150", 10) || 150, 10), 300);
+      const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "180", 10) || 180, 10), 300);
       let sessions = [];
       let logs = [];
-      if (env.PARATY_DB) {
-        const sRes = await env.PARATY_DB.prepare(
+      if (db) {
+        const sRes = await db.prepare(
           "SELECT device_id, actor, device_label, platform, ip, city, region, country, isp, last_tab, first_seen_at, last_seen_at, hits FROM device_sessions ORDER BY last_seen_at DESC LIMIT 30"
         ).all();
-        const lRes = await env.PARATY_DB.prepare(
+        const lRes = await db.prepare(
           "SELECT id, created_at, actor, device_id, device_label, ip, city, region, country, isp, event_type, tab, item_id, summary, details FROM activity_logs ORDER BY id DESC LIMIT ?"
         ).bind(limit).all();
         sessions = sRes.results || [];
@@ -266,10 +262,10 @@ export default {
 
     if (request.method === "GET") {
       if (url.searchParams.get("presence") === "1") {
-        await upsertSession(env.PARATY_DB, baseClient, nowIso, true);
+        await upsertSession(db, baseClient, nowIso, true);
       }
-      const raw = await env.PARATY_KV.get(key);
-      return new Response(raw || JSON.stringify({ updatedAt: null, expenses: [], e2eeVersion: 2 }), {
+      const raw = await kv.get(key);
+      return new Response(raw || JSON.stringify({ updatedAt: null, items: [], e2eeVersion: 3 }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
@@ -285,8 +281,8 @@ export default {
       }
       const payload = JSON.parse(bodyText || "{}");
       const client = extractClient(request, url, payload);
-      await upsertSession(env.PARATY_DB, client, nowIso, true);
-      await insertLog(env.PARATY_DB, client, nowIso, payload);
+      await upsertSession(db, client, nowIso, true);
+      await insertLog(db, client, nowIso, payload);
       return new Response(JSON.stringify({ ok: true, serverNow: nowIso }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -295,7 +291,7 @@ export default {
 
     if (request.method === "PUT" || request.method === "POST") {
       const bodyText = await request.text();
-      if (bodyText.length > 262144) {
+      if (bodyText.length > 1048576) {
         return new Response(JSON.stringify({ error: "Payload muito grande" }), {
           status: 413,
           headers: { ...cors, "Content-Type": "application/json" },
@@ -303,52 +299,48 @@ export default {
       }
 
       const incoming = JSON.parse(bodyText);
+      const incomingList = Array.isArray(incoming.items) ? incoming.items : (incoming.expenses || []);
       const client = extractClient(request, url, incoming.client || {});
-      const rawExisting = await env.PARATY_KV.get(key);
+      const rawExisting = await kv.get(key);
       const existing = rawExisting ? JSON.parse(rawExisting) : null;
+      const existingList = existing ? (Array.isArray(existing.items) ? existing.items : (existing.expenses || [])) : [];
 
-      let merged;
-      if (incoming.reset || !existing || !Array.isArray(existing.expenses)) {
-        merged = {
-          e2eeVersion: 2,
-          balancesCipher: incoming.balancesCipher || null,
-          balances: incoming.balancesCipher ? null : incoming.balances,
-          expenses: incoming.expenses || [],
-          updatedAt: nowIso,
-        };
+      let mergedItems = [];
+      if (incoming.reset || !existing || !Array.isArray(existingList)) {
+        mergedItems = incomingList;
       } else {
         const byId = new Map();
-        for (const item of existing.expenses) {
+        for (const item of existingList) {
           if (item && item.id) byId.set(item.id, item);
         }
-        for (const item of incoming.expenses || []) {
+        for (const item of incomingList) {
           if (!item || !item.id) continue;
           const prev = byId.get(item.id);
           if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
             byId.set(item.id, item);
           }
         }
-        merged = {
-          e2eeVersion: 2,
-          balancesCipher: incoming.balancesCipher || existing.balancesCipher || null,
-          balances: (incoming.balancesCipher || existing.balancesCipher) ? null : (incoming.balances || existing.balances),
-          expenses: Array.from(byId.values()),
-          updatedAt: nowIso,
-        };
+        mergedItems = Array.from(byId.values());
       }
 
-      await env.PARATY_KV.put(key, JSON.stringify(merged));
-      await upsertSession(env.PARATY_DB, client, nowIso, true);
-      await syncExpensesToD1(env.PARATY_DB, merged.expenses, client.actor);
+      const merged = {
+        e2eeVersion: 3,
+        items: mergedItems,
+        updatedAt: nowIso,
+      };
+
+      await kv.put(key, JSON.stringify(merged));
+      await upsertSession(db, client, nowIso, true);
+      await syncItemsToD1(db, merged.items, client.actor, Boolean(incoming.reset));
 
       if (Array.isArray(incoming.auditEvents) && incoming.auditEvents.length > 0) {
-        for (const ev of incoming.auditEvents.slice(0, 10)) {
-          await insertLog(env.PARATY_DB, client, nowIso, ev);
+        for (const ev of incoming.auditEvents.slice(0, 12)) {
+          await insertLog(db, client, nowIso, ev);
         }
       } else {
-        await insertLog(env.PARATY_DB, client, nowIso, {
+        await insertLog(db, client, nowIso, {
           eventType: incoming.reset ? "STATE_RESET" : "SYNC_PUT",
-          summary: incoming.reset ? "Estado E2EE inicializado/restaurado" : "Sincronização E2EE",
+          summary: incoming.reset ? "Estado E2EE multi-planos inicializado" : "Sincronização E2EE",
         });
       }
 

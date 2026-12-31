@@ -1,6 +1,6 @@
 {
-  "name": "Paraty 2027 — Passeios",
-  "short_name": "Paraty 2027",
+  "name": "Nossos Planos — Roteiros & Gastos",
+  "short_name": "Nossos Planos",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",

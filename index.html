@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Paraty 2027" />
+  <meta name="apple-mobile-web-app-title" content="Nossos Planos" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e7490" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Acesso Privado — Controle &amp; Roteiro</title>
+  <title>Acesso Privado — Planejador</title>
   <style>
     :root {
       --bg: #f4f7f9;
@@ -109,33 +109,88 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-danger {
+      border: 1px solid var(--bad);
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
     .sync-dot.on { background: var(--ok); }
     .sync-dot.err { background: var(--bad); }
+
+    .who-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: default;
+    }
+    .who-pill.active-joao { background: var(--joao-bg); color: var(--joao-ink); border-color: transparent; }
+    .who-pill.active-anna { background: var(--anna-bg); color: var(--anna-ink); border-color: transparent; }
 
     .tabs {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 0 8px;
-      margin-bottom: 8px;
+      padding: 2px 0 6px;
+      margin-bottom: 6px;
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
+    .plan-pill {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .plan-pill .plan-dt { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .plan-pill.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+    .plan-pill.active .plan-dt { color: var(--primary-ink); opacity: 0.88; }
+    .plan-pill.add-plan { border-style: dashed; background: var(--surface-alt); color: var(--primary); box-shadow: none; }
+
     .tab {
       flex: 0 0 auto;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 7px 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .tab.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
+    .plan-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .kpi {
       background: var(--surface-alt);
@@ -167,12 +222,7 @@
     .badge-bad { background: var(--bad-bg); color: var(--bad); }
     .badge-neutral { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
 
-    .payer-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .payer-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
     .payer-btn {
       border: 1.5px solid var(--border);
       background: var(--surface-alt);
@@ -183,54 +233,47 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .payer-btn.active-joao { background: var(--joao-bg); color: var(--joao-ink); border-color: var(--joao-ink); }
-    .payer-btn.active-anna { background: var(--anna-bg); color: var(--anna-ink); border-color: var(--anna-ink); }
-    .who-bar { display: inline-flex; gap: 4px; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
-    .who-pill { border: none; background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .who-pill.active-joao { background: var(--joao-bg); color: var(--joao-ink); }
-    .who-pill.active-anna { background: var(--anna-bg); color: var(--anna-ink); }
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .filter-btn.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    .payer-btn.active-joao { border-color: var(--joao-ink); background: var(--joao-bg); color: var(--joao-ink); }
+    .payer-btn.active-anna { border-color: var(--anna-ink); background: var(--anna-bg); color: var(--anna-ink); }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-full { grid-column: 1 / -1; }
     .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%;
       padding: 9px 10px;
-      border-radius: 10px;
       border: 1px solid var(--border);
+      border-radius: 10px;
       background: var(--surface-alt);
       color: var(--text);
       font-size: 14px;
+      font-family: inherit;
     }
 
     .tx-item {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
     }
-    .tx-main { min-width: 0; flex: 1; }
-    .tx-title { font-size: 13px; font-weight: 700; }
-    .tx-note { font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic; }
-    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-main { flex: 1; min-width: 0; }
+    .tx-title { font-size: 13.5px; font-weight: 700; word-break: break-word; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tx-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .tx-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .tx-amt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .tx-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; }
+    .tx-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
     .mini-btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
       border-radius: 7px;
       padding: 4px 8px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
     .mini-btn.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
@@ -240,117 +283,172 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: var(--shadow);
       margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
-    .day-head {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .day-body { padding: 12px 14px; font-size: 13px; }
-    .timeline-row { padding: 5px 0; border-bottom: 1px dashed var(--border); }
-    .timeline-row:last-child { border-bottom: none; }
-    .time-chip { font-weight: 800; color: var(--primary); margin-right: 6px; font-variant-numeric: tabular-nums; }
-
     .carousel {
       display: flex;
+      gap: 8px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
+      padding: 10px 10px 2px;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      background: var(--surface-alt);
     }
-    .carousel::-webkit-scrollbar { display: none; }
     .slide {
-      flex: 0 0 100%;
+      flex: 0 0 86%;
+      max-width: 390px;
       scroll-snap-align: start;
       position: relative;
-      height: 210px;
-      cursor: zoom-in;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      cursor: pointer;
     }
-    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slide img { width: 100%; height: 190px; object-fit: cover; display: block; }
     .slide-cap {
       position: absolute;
-      left: 8px; bottom: 8px;
-      background: rgba(15, 23, 42, 0.74); color: #fff;
-      font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+      left: 0; right: 0; bottom: 0;
+      padding: 18px 10px 7px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
     }
     .photo-count {
-      position: absolute; top: 8px; right: 8px;
-      background: rgba(15, 23, 42, 0.74); color: #fff;
-      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      position: absolute;
+      top: 8px; right: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
-    .map-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--primary); text-decoration: none; }
+    .day-head { padding: 10px 14px 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .day-body { padding: 6px 14px 12px; font-size: 13px; }
+    .timeline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .timeline-row:last-of-type { border-bottom: none; }
+    .step-left { display: flex; align-items: flex-start; gap: 7px; flex: 1; min-width: 0; }
+    .step-chk {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .step-chk.done { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .step-done-txt { text-decoration: line-through; opacity: 0.65; }
+    .time-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 5px;
+      white-space: nowrap;
+    }
+    .map-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--primary); text-decoration: none; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; color: var(--muted); font-weight: 700; }
 
     .dock {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-      z-index: 30;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
     }
-    .dock-inner { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dock-inner { max-width: 980px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
     .dock-btn {
+      flex: 1;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12px;
+      padding: 9px 10px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .dock-btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
     .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.75);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 50;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 480px; padding: 16px; max-height: 88vh; overflow-y: auto;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
-    .lightbox-img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: #000; }
+    .lightbox-img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; }
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; z-index: 60; display: none;
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 80;
+      display: none;
     }
     .toast.show { display: block; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-btn.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Tela de Desbloqueio (neutra — nenhum dado pessoal/roteiro em texto claro no HTML) -->
+  <!-- Tela de Desbloqueio (neutra — nenhum dado/plano/nome em texto claro no HTML) -->
   <div id="lock-screen" class="container">
     <div class="lock-wrap">
       <p class="eyebrow">Área Privada</p>
-      <h1 style="margin:6px 0 8px;">Acesso Restrito</h1>
+      <h1 style="margin:6px 0 8px;">Nossos Planos</h1>
       <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">
-        Digite sua senha pessoal para identificar seu perfil e descriptografar os dados.
+        Digite sua senha pessoal para identificar seu perfil e descriptografar os roteiros e gastos.
       </p>
       <form id="unlock-form" style="display:flex;flex-direction:column;gap:10px;">
-        <input id="pin-input" type="password" autocomplete="off" placeholder="Sua senha individual" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
+        <input id="pin-input" type="password" autocomplete="off" placeholder="Sua senha pessoal" style="padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:15px;text-align:center;" />
         <button type="submit" class="btn-primary">Desbloquear</button>
       </form>
       <p id="unlock-err" style="font-size:12px;color:var(--bad);margin:10px 0 0;display:none;">Senha incorreta. Tente novamente.</p>
@@ -359,99 +457,56 @@
 
   <!-- App Desbloqueado -->
   <div id="app-shell" class="container" style="display:none;">
-    <header class="card">
+    <header class="card" style="margin-bottom:10px;">
       <div class="top-row">
         <div>
-          <p class="eyebrow" id="hdr-sub">Controle Privado</p>
-          <h1 id="hdr-title">Roteiro &amp; Gastos</h1>
+          <p class="eyebrow" id="hdr-sub">Planejador Privado</p>
+          <h1 id="hdr-title">Nossos Planos</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="who-pill" id="hdr-actor-badge" style="border:1px solid var(--border);cursor:default;" title="Perfil autenticado automaticamente pela sua senha">Sessão</span>
+          <span class="who-pill" id="hdr-actor-badge" title="Perfil autenticado automaticamente pela sua senha">Sessão</span>
           <button type="button" class="pill-btn" id="open-sync-btn"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Tempo Real OFF</span></button>
           <button type="button" class="pill-btn" id="lock-btn">🔒 Sair</button>
         </div>
       </div>
     </header>
 
-    <nav class="tabs" role="tablist">
+    <!-- Linha 1: Seletor de Planos / Viagens / Marcos (+ Novo Plano) -->
+    <nav class="tabs" id="plan-tabs" aria-label="Planos"></nav>
+
+    <!-- Banner do Plano Ativo -->
+    <div class="card plan-banner" id="plan-banner">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <h2 id="active-plan-title" style="margin:0;">Plano</h2>
+          <span class="badge badge-neutral" id="active-plan-dates">—</span>
+        </div>
+        <p id="active-plan-sub" style="font-size:12px;color:var(--muted);margin:3px 0 0;">—</p>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" id="edit-plan-btn">✏️ Editar Plano</button>
+      </div>
+    </div>
+
+    <!-- Linha 2: Sub-abas do Plano Ativo + Logs Globais -->
+    <nav class="tabs" id="sub-tabs" role="tablist">
       <button type="button" class="tab active" data-tab="gastos">💸 Gastos &amp; Caixa</button>
-      <button type="button" class="tab" data-tab="roteiro">📅 Roteiro Oficial</button>
-      <button type="button" class="tab" data-tab="galeria">📸 Fotos &amp; Marés</button>
+      <button type="button" class="tab" data-tab="roteiro">📅 Roteiro / Etapas</button>
+      <button type="button" class="tab" data-tab="extras">📌 Notas, Checklist &amp; Fotos</button>
       <button type="button" class="tab" data-tab="logs">🛰️ Acessos &amp; Logs</button>
     </nav>
 
-    <!-- ABA 1: GASTOS & CAIXA -->
+    <!-- ABA 1: GASTOS & CAIXA DO PLANO -->
     <section id="tab-gastos">
-      <div class="split-cards">
-        <!-- Caixa 1 -->
-        <div class="card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;" id="lbl-caixa-joao">Caixa 1</h2>
-            <span class="badge badge-joao" id="lbl-badge-joao">Despesas</span>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="kpi-lbl" id="lbl-cc-name">Conta Principal</div>
-              <div class="kpi-val" id="bal-cc">R$ 0,00</div>
-              <div class="kpi-sub" id="lbl-cc-sub">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl" id="lbl-porq-name">Reserva</div>
-              <div class="kpi-val" id="bal-porquinho">R$ 0,00</div>
-              <div class="kpi-sub" id="lbl-porq-sub">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl" id="lbl-flash-name">Benefícios</div>
-              <div class="kpi-val" id="bal-flash">R$ 0,00</div>
-              <div class="kpi-sub">Restaurantes / estrada</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Total Disponível</div>
-              <div class="kpi-val ok-txt" id="bal-total-joao">R$ 0,00</div>
-              <div class="kpi-sub" id="bal-proj-joao">Sobra proj.: R$ 0,00</div>
-            </div>
-          </div>
-        </div>
+      <div class="split-cards" id="finance-cards"></div>
 
-        <!-- Caixa 2 + Visão Geral -->
-        <div class="card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h2 style="margin:0;" id="lbl-anna-box">Resumo Geral</h2>
-            <span class="badge badge-anna" id="lbl-badge-anna">Hospedagem</span>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="kpi-lbl" id="lbl-anna-paid-name">Já Pago (2)</div>
-              <div class="kpi-val ok-txt" id="sum-anna-paid">R$ 0,00</div>
-              <div class="kpi-sub" id="lbl-anna-paid-sub">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl" id="lbl-anna-plan-name">Falta Pagar (2)</div>
-              <div class="kpi-val warn-txt" id="sum-anna-plan">R$ 0,00</div>
-              <div class="kpi-sub" id="lbl-anna-plan-sub">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Casal Já Gastou</div>
-              <div class="kpi-val" id="sum-couple-paid">R$ 0,00</div>
-              <div class="kpi-sub" id="sum-couple-paid-sub">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Total Viagem (Pago+Prev.)</div>
-              <div class="kpi-val" id="sum-couple-all">R$ 0,00</div>
-              <div class="kpi-sub" id="sum-couple-plan-sub">Previsto restante: R$ 0,00</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Formulário + Lançar Saída de Dinheiro -->
       <div class="card" style="margin-top:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <h2 style="margin:0;">+ Registrar Saída de Dinheiro</h2>
-          <span style="font-size:11px;color:var(--muted);">Planejados ou imprevistos</span>
+          <h2 style="margin:0;" id="tx-form-heading">+ Registrar Saída / Previsão</h2>
+          <span style="font-size:11px;color:var(--muted);" id="tx-plan-pill">No plano atual</span>
         </div>
 
-        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;">Quem gastou?</label>
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;">Quem pagou / assumiu?</label>
         <div class="payer-switch">
           <button type="button" id="pick-payer-joao" class="payer-btn active-joao">Pessoa 1</button>
           <button type="button" id="pick-payer-anna" class="payer-btn">Pessoa 2</button>
@@ -460,47 +515,49 @@
         <form id="tx-form" class="form-grid">
           <div class="field form-full">
             <label for="tx-title">O que foi? (Descrição)</label>
-            <input id="tx-title" type="text" required placeholder="Ex: Almoço, Gasolina, Farmácia, Lembrancinha..." />
+            <input id="tx-title" type="text" required placeholder="Ex: Hospedagem, Gasolina, Passeio, Buffet, Almoço..." />
           </div>
           <div class="field">
             <label for="tx-amount">Valor (R$)</label>
             <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00" />
           </div>
           <div class="field">
-            <label for="tx-day">Dia</label>
-            <select id="tx-day"></select>
+            <label for="tx-day">Dia / Etapa</label>
+            <input id="tx-day" type="text" list="tx-day-opts" placeholder="Ex: 03/01, 24/04, Etapa 1" required />
+            <datalist id="tx-day-opts"></datalist>
           </div>
           <div class="field">
-            <label for="tx-method">Saiu de onde?</label>
+            <label for="tx-method">Conta / Origem</label>
             <select id="tx-method"></select>
           </div>
           <div class="field">
-            <label for="tx-cat">Tipo de saída</label>
+            <label for="tx-cat">Categoria</label>
             <select id="tx-cat">
-              <option value="Comida/Sobremesa">Comida / Sobremesa</option>
-              <option value="Gasolina">Gasolina</option>
+              <option value="Comida/Sobremesa">Alimentação / Jantar</option>
+              <option value="Hospedagem">Hospedagem / Diária</option>
+              <option value="Transporte / Gasolina">Transporte / Gasolina / Voo</option>
+              <option value="Passeios">Passeios / Ingressos</option>
               <option value="Pedágio/Estac.">Pedágio / Estac.</option>
-              <option value="Passeios">Passeios</option>
-              <option value="Hospedagem">Hospedagem</option>
+              <option value="Festa / Fornecedores">Festa / Fornecedores</option>
               <option value="Compras">Compras / Mercado</option>
+              <option value="Reserva / Câmbio">Reserva / Câmbio</option>
               <option value="Outro">Outro</option>
             </select>
           </div>
           <div class="field form-full">
-            <label for="tx-deduct">Estava planejado?</label>
+            <label for="tx-deduct">Situação deste valor</label>
             <select id="tx-deduct"></select>
           </div>
           <div class="field form-full">
-            <label for="tx-note">Observação / detalhe adicional (opcional)</label>
-            <input id="tx-note" type="text" placeholder="Ex: Posto Shell, Pix no restaurante, item imprevisto..." />
+            <label for="tx-note">Observação (opcional)</label>
+            <input id="tx-note" type="text" placeholder="Ex: Booking, Pix parcelado, link de cotação..." />
           </div>
           <div class="form-full">
-            <button type="submit" class="btn-primary" style="width:100%;">Salvar Lançamento</button>
+            <button type="submit" class="btn-primary" style="width:100%;">Salvar no Plano</button>
           </div>
         </form>
       </div>
 
-      <!-- Lista Previstos (Vamos Gastar) -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <h2 style="margin:0;">Vamos Gastar (Previstos &amp; A Pagar)</h2>
@@ -509,7 +566,6 @@
         <div id="planned-list"></div>
       </div>
 
-      <!-- Lista Já Gastos -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <h2 style="margin:0;">Já Gastos (Extrato Real)</h2>
@@ -519,19 +575,56 @@
       </div>
     </section>
 
-    <!-- ABA 2: ROTEIRO OFICIAL FECHADO -->
-    <section id="tab-roteiro" style="display:none;"></section>
+    <!-- ABA 2: ROTEIRO / ETAPAS DO PLANO -->
+    <section id="tab-roteiro" style="display:none;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;">Roteiro &amp; Etapas</h2>
+          <p style="font-size:11.5px;color:var(--muted);margin:2px 0 0;">Marque o que já foi feito ou adicione novos dias e atividades em tempo real</p>
+        </div>
+        <button type="button" class="btn-primary" id="add-day-btn" style="padding:8px 12px;font-size:12px;">➕ Novo Dia / Etapa</button>
+      </div>
+      <div id="roteiro-days-wrap"></div>
+    </section>
 
-    <!-- ABA 3: FOTOS & MARÉS -->
-    <section id="tab-galeria" style="display:none;"></section>
+    <!-- ABA 3: NOTAS, CHECKLIST & FOTOS DO PLANO -->
+    <section id="tab-extras" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Notas &amp; Detalhes do Plano</h2>
+          <button type="button" class="btn-primary" id="save-plan-notes-btn" style="padding:6px 12px;font-size:12px;">💾 Salvar Notas</button>
+        </div>
+        <div class="field">
+          <textarea id="plan-notes-input" rows="3" placeholder="Anotações, reservas, ideias, voos, observações..."></textarea>
+        </div>
+      </div>
 
-    <!-- ABA 4: ACESSOS & LOGS (BANCO SQL D1) -->
+      <div class="card">
+        <h2 style="margin:0 0 8px;">Checklist, Reservas &amp; Links</h2>
+        <form id="chk-form" class="form-grid" style="margin-bottom:10px;">
+          <div class="field form-full">
+            <input id="chk-text" type="text" required placeholder="Ex: Reservar passeio, comprar seguro, confirmar pousada..." />
+          </div>
+          <div class="field">
+            <input id="chk-url" type="url" placeholder="Link opcional (https://...)" />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary" style="width:100%;">➕ Adicionar Item</button>
+          </div>
+        </form>
+        <div id="checklist-list"></div>
+      </div>
+
+      <div id="plan-extras-media"></div>
+    </section>
+
+    <!-- ABA 4: ACESSOS & LOGS (GLOBAL NO D1) -->
     <section id="tab-logs" style="display:none;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
             <h2 style="margin:0;">Aparelhos &amp; Quem Está Conectado</h2>
-            <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">Banco SQL Cloudflare D1 (`paraty-db`) • IP, Cidade, Provedor e Aba atual</p>
+            <p style="font-size:11px;color:var(--muted);margin:2px 0 0;">Banco SQL Cloudflare D1 (`nossos-planos-db`) • IP, Cidade, Provedor e Aba atual</p>
           </div>
           <button type="button" class="pill-btn" id="refresh-logs-btn">🔄 Atualizar Logs</button>
         </div>
@@ -545,7 +638,7 @@
         </div>
         <div class="filter-row">
           <button type="button" class="pill-btn filter-btn active" data-lfilter="all">Tudo</button>
-          <button type="button" class="pill-btn filter-btn" data-lfilter="tx">💸 Gastos &amp; Edições</button>
+          <button type="button" class="pill-btn filter-btn" data-lfilter="tx">💸 Planos &amp; Edições</button>
           <button type="button" class="pill-btn filter-btn" data-lfilter="nav">🧭 Navegação &amp; Abas</button>
           <button type="button" class="pill-btn filter-btn" data-lfilter="auth">🔐 Acessos &amp; Alertas</button>
         </div>
@@ -554,16 +647,120 @@
     </section>
   </div>
 
-  <!-- Dock inferior limpo (sem link gigante!) -->
+  <!-- Dock inferior -->
   <div class="dock" id="dock-bar" style="display:none;">
     <div class="dock-inner">
-      <button type="button" class="dock-btn" id="sync-now-dock-btn">🔄 Atualizar</button>
-      <button type="button" class="dock-btn" id="copy-ai-btn">📋 Copiar Resumo</button>
+      <button type="button" class="dock-btn" id="sync-now-dock-btn">🔄 Sincronizar</button>
+      <button type="button" class="dock-btn" id="copy-ai-btn">📋 Resumo Plano</button>
       <button type="button" class="dock-btn primary" id="export-json-btn">⬇️ Exportar JSON</button>
     </div>
   </div>
 
-  <!-- Modal Editar Item (Previsto ou Pago) -->
+  <!-- Modal Criar / Editar Plano -->
+  <div class="modal-backdrop" id="plan-modal">
+    <div class="modal">
+      <h3 id="plan-modal-title" style="margin:0 0 10px;">Novo Plano</h3>
+      <form id="plan-form" class="form-grid">
+        <input type="hidden" id="pm-id" />
+        <div class="field">
+          <label for="pm-emoji">Ícone / Emoji</label>
+          <input id="pm-emoji" type="text" maxlength="8" placeholder="✈️" required />
+        </div>
+        <div class="field">
+          <label for="pm-dates">Datas / Previsão</label>
+          <input id="pm-dates" type="text" placeholder="Ex: Out/2027 ou A definir" />
+        </div>
+        <div class="field form-full">
+          <label for="pm-title">Nome do Plano / Aba</label>
+          <input id="pm-title" type="text" required placeholder="Ex: Argentina, Troca de Carro, Reforma..." />
+        </div>
+        <div class="field form-full">
+          <label for="pm-sub">Descrição curta</label>
+          <input id="pm-sub" type="text" placeholder="Ex: Roteiro e custos estimados" />
+        </div>
+        <div class="field form-full" id="pm-budget-wrap">
+          <label for="pm-budget">Meta / Orçamento Previsto (R$)</label>
+          <input id="pm-budget" type="text" inputmode="decimal" placeholder="0,00" />
+        </div>
+        <div class="form-full" style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn-danger" id="pm-delete-btn" style="display:none;">🗑️ Excluir Plano</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button type="button" class="pill-btn" id="close-plan-modal-btn">Cancelar</button>
+            <button type="submit" class="btn-primary" style="padding:8px 14px;">Salvar Plano</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Criar / Editar Dia ou Etapa do Roteiro -->
+  <div class="modal-backdrop" id="day-modal">
+    <div class="modal">
+      <h3 id="day-modal-title" style="margin:0 0 10px;">Dia / Etapa</h3>
+      <form id="day-form" class="form-grid">
+        <input type="hidden" id="dm-id" />
+        <div class="field form-full">
+          <label for="dm-day">Título do Dia ou Etapa</label>
+          <input id="dm-day" type="text" required placeholder="Ex: 24/04 (Sexta) ou Fase 3 — Convites" />
+        </div>
+        <div class="field">
+          <label for="dm-badge">Etiqueta curta</label>
+          <input id="dm-badge" type="text" placeholder="Ex: Roteiro, Hotel, Passeio" />
+        </div>
+        <div class="field">
+          <label for="dm-color">Cor da etiqueta</label>
+          <select id="dm-color">
+            <option value="badge-neutral">Neutra</option>
+            <option value="badge-joao">Azul</option>
+            <option value="badge-anna">Rosa</option>
+            <option value="badge-ok">Verde</option>
+            <option value="badge-warn">Amarela</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dm-order">Ordem</label>
+          <input id="dm-order" type="number" min="1" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="dm-map-label">Texto do link (opcional)</label>
+          <input id="dm-map-label" type="text" placeholder="Ex: 📍 Abrir no Maps" />
+        </div>
+        <div class="field form-full">
+          <label for="dm-map-url">Link Maps / Site (opcional)</label>
+          <input id="dm-map-url" type="url" placeholder="https://maps.google.com/..." />
+        </div>
+        <div class="form-full" style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="pill-btn" id="close-day-modal-btn">Cancelar</button>
+          <button type="submit" class="btn-primary" style="padding:8px 14px;">Salvar Dia / Etapa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Criar / Editar Atividade do Dia -->
+  <div class="modal-backdrop" id="step-modal">
+    <div class="modal">
+      <h3 id="step-modal-title" style="margin:0 0 10px;">Atividade / Item</h3>
+      <form id="step-form" class="form-grid">
+        <input type="hidden" id="sm-day-id" />
+        <input type="hidden" id="sm-step-id" />
+        <div class="field form-full">
+          <label for="sm-time">Horário ou Tag (opcional)</label>
+          <input id="sm-time" type="text" placeholder="Ex: 09:30, Manhã, Igreja, Reserva" />
+        </div>
+        <div class="field form-full">
+          <label for="sm-text">Descrição da Atividade</label>
+          <textarea id="sm-text" rows="3" required placeholder="Descreva o passeio, parada, contato ou tarefa..."></textarea>
+        </div>
+        <div class="form-full" style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="pill-btn" id="close-step-modal-btn">Cancelar</button>
+          <button type="submit" class="btn-primary" style="padding:8px 14px;">Salvar Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Gasto -->
   <div class="modal-backdrop" id="edit-modal">
     <div class="modal">
       <h3 style="margin:0 0 10px;">Editar Lançamento</h3>
@@ -578,8 +775,8 @@
           <input id="ed-amount" type="text" inputmode="decimal" required />
         </div>
         <div class="field">
-          <label for="ed-day">Dia</label>
-          <select id="ed-day"></select>
+          <label for="ed-day">Dia / Etapa</label>
+          <input id="ed-day" type="text" list="tx-day-opts" required />
         </div>
         <div class="field">
           <label for="ed-payer">Quem pagou?</label>
@@ -589,22 +786,33 @@
           </select>
         </div>
         <div class="field">
-          <label for="ed-method">Saiu de onde?</label>
+          <label for="ed-method">Conta / Origem</label>
           <select id="ed-method"></select>
         </div>
         <div class="field">
-          <label for="ed-cat">Tipo de saída</label>
+          <label for="ed-cat">Categoria</label>
           <select id="ed-cat">
-            <option value="Comida/Sobremesa">Comida / Sobremesa</option>
+            <option value="Comida/Sobremesa">Alimentação / Jantar</option>
+            <option value="Hospedagem">Hospedagem / Diária</option>
+            <option value="Pousada">Pousada / Diária</option>
+            <option value="Transporte / Gasolina">Transporte / Gasolina / Voo</option>
             <option value="Gasolina">Gasolina</option>
+            <option value="Passeios">Passeios / Ingressos</option>
             <option value="Pedágio/Estac.">Pedágio / Estac.</option>
-            <option value="Passeios">Passeios</option>
-            <option value="Pousada">Hospedagem</option>
+            <option value="Festa / Fornecedores">Festa / Fornecedores</option>
             <option value="Compras">Compras / Mercado</option>
+            <option value="Reserva / Câmbio">Reserva / Câmbio</option>
             <option value="Outro">Outro</option>
           </select>
         </div>
         <div class="field">
+          <label for="ed-status">Status</label>
+          <select id="ed-status">
+            <option value="paid">Já pago</option>
+            <option value="planned">Previsto (a pagar)</option>
+          </select>
+        </div>
+        <div class="field form-full">
           <label for="ed-unplanned">Tipo</label>
           <select id="ed-unplanned">
             <option value="false">Planejado</option>
@@ -637,7 +845,7 @@
     <div class="modal">
       <h3 style="margin:0 0 8px;">Tempo Real Entre os 2 Aparelhos (E2EE)</h3>
       <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
-        Dados criptografados ponta-a-ponta (AES-256-GCM) antes de enviar para a nuvem. O PIN de API já é carregado automaticamente após o login com sua senha.
+        Dados criptografados ponta-a-ponta (AES-256-GCM) antes de enviar para a nuvem (`nossos-planos`). O PIN de API é carregado automaticamente após o login.
       </p>
       <div class="field" style="margin-bottom:8px;">
         <label for="cfg-worker">URL do Cloudflare Worker</label>
@@ -645,12 +853,12 @@
       </div>
       <div class="field" style="margin-bottom:10px;">
         <label for="cfg-pin">PIN de API do Worker (automático ao desbloquear)</label>
-        <input id="cfg-pin" type="password" placeholder="Carregado automaticamente ao desbloquear (ou sobrescreva)" />
+        <input id="cfg-pin" type="password" placeholder="Carregado automaticamente ao desbloquear" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px;">
         <button type="button" class="pill-btn" id="reset-data-btn">Restaurar Padrão</button>
         <button type="button" class="pill-btn" id="import-json-btn">⬆️ Importar JSON</button>
-        <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" style="display:none;" />
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
         <button type="button" class="pill-btn" id="pull-now-btn">Sincronizar Agora</button>
@@ -663,39 +871,86 @@
   <script>
     const AUTH_SLOTS = [
         {
-            "salt": "eLPFwo3FHWtiNIw3ASkD/A==",
-            "iv": "9YLKYggmZapkmKW0",
-            "data": "1QVrojdns6hSMHQOFJI7IAf7SPMOS5eyYy9T8WBs223LxIZi36F6sg7yWdNThiPjjYM1uPCuFMrxPhCTfT0pnZtynNS2RtZExyhxGKgXyjb+GQDSAQ=="
+            "salt": "vTV2X2nt+LxJaJzdEg8SYg==",
+            "iv": "cHiOBP1qsvURQQEU",
+            "data": "4d40GusZu3Bl2TUii01lmwgtDFSJctfsJPhjea6ZDh9PbLYkr3v4uISvEYpP+6R9HJRG1n5f6CnlZLPvE5bdkQxV/BeT5C5AVO3QSK2Ot5ZgWbwZuA=="
         },
         {
-            "salt": "mNP4azmmYYt8aRuFWgPpNA==",
-            "iv": "Hp2rUyLEOwR5XrEs",
-            "data": "fVeF55FEYJGZZUYQ/5ocV5ee6ssoci3kMlvxdnMif3pb6JGH/IJCkt82hg3aOEbHDkUxt5jXZFW5ta6xKYQTSaQ5yvT1oGM8fAsHMG8qx+dR/z2GPA=="
+            "salt": "zNWR+MQfmhyQqDjjBxGP6A==",
+            "iv": "gCyT+utFBB46X+LH",
+            "data": "MZOLqTZohgTNyj8wNxefTpTrZGNr3e9OUtk0Sc6i4+9ccsyp+GxvFRJQaVdhRZ2mILQ0hRzXYqS/B+evNsonr6YWwuI0MKaxvTY7fhU+qC2+8JY/9g=="
         }
     ];
     const ENCRYPTED_LEDGER = {
-        "iv": "hraEptPpnBbb2HBN",
-        "data": "7YjZevFAOgteFYdQFgVNcZ21Uu16fdeT3fO+931CyYG5zPymOVFS4I/pIr7SsUoZ4grWXiX7xWdOVf9S1DbEJLDpUt2xy6hJ4B9Nmvs/RmYEDBQD2hRSxy8OWeVjBJqh5r1JcZKLnXI/oKJDftcnwDhFyxFh3KretSjAtVosJedeTJHcv73IH83X996NiWek33TBAOdYNJKTxFWwl17EE4hGUw5viIrmww5q9kt4ABsKf4eMOTCGtC6JVKkBhZxI9nYI/j0lSyqw4YtujodXHyl02HZKpltj6Yz22hVtF/tEyFvdeuBxzU5wNxfr6gre5q74Q36Vp+GPieC73Opf0jntu7Igb233N9kXAEYMMgXWHPKuHJgVc7xql/xyugNQyuRAV7znol31jnyuy5Tcv6T6M/8tPuU+kMp67nEU25x/E+aRg8OCE/RoWpt8LQmZcltO68fBpt075jClSmEm2AnO7cOfyYyyHeicr4BrKHPh+IqJg3iQbWfYwueYrfgOfea3qmjBp2J/igO5ql6Jc0uVex0qJ2ttQ2mYdBUhTT6hVX9pUebGw453Apddw/SmwT5CVs3fbuHQtnHQ+VrZR0AhW1ZNCOsFl4HW0ly50LGwo9pONefAicPsUiS8kELXeu1g+Arne9bump/BY3kH6QkonitFbFbrJ2KIhUGX22G0SWUG4bXR5IIWCB6nnLrQL8IfVX3doCIKA+wXhn1+0RyqJlg/ruy0mzcRdJHFvdmTCmMKS/nNHIkMycUW1fWuTuQV1HLhoE0wouzhirCv9zYfE2K2gJRHYw1TpiNd6n+SoR+hn4EpNcYukRUKK2gntc/SYXSr8DqZqBp3Cu+2qmNKnuoQ0K1UMZm3v/N4s6DLowMmQoxfH2bVN65bL9q7NcM/pTP7+rv/uku3/tVY2/XqIafBnnqwguKi+4QkXOi6/8xw7MTdjtlGji6Sh3+eccSerRm2nIrGyTmRwP7gPgtxnhgZEee8Ml0yKOVAfOpfTx8qqk1e7pXtiyAtne9u3xJZ4noOddzQVxd03TTG1OsjP+PMFd9A5pGixIVFeCx7kk5cWu83h9/rzbrUW3xWBWkVwt3JQT1tQ+oYOMcK9HILwMWKsHQhUkC27TxM9o+pb1gMg1faLjlLHvPXoaKLKW/w+L02iSf6QKM1Ehyflu3mjK/9BBVcwqaxfWA7p6jOlbM0UedRRNvi11FkypIrUxX1yo60MaGMpApPdC2TyOWn49a2RJL8PrKmicuScNYkllTArnARkHL6dviMnY0/NsZOL+zPcpHaPZjMJbS0XOiN6tXFAtOyqi8vlfG33jR7Am7wFFmxhnVC/biF3NRjRd0gEVYJBIAoV0Hmi2uD2mSLQjnxytQKwuz9GMRVCWfdLb8lQWLPqwKOwiW78+txmur2xDnLhfDV9fMBrkSo/IJFR17UGgj5w8+TBLHBtS83qS9eDpW+nwUkOjGT/6r0GfSqugzJmQrc7VXfLx98TR4nm0bZeib6J4JtGVmSjJVnQatBc32c3K8qaGxCfjNl+cuYKSkt3C4twNFPEB27xPY91BJ7HEv25Pp0yt4Fbp0MCNztJdWGN8FpsKFuGY+kYr8PYnxpXblXCyCh/J2d/EoJHxGUOTkpFUds5e0FetH2oiUDkBlD2NBHm6Mqlf91xDcgKPz6cjDzWiWX5+052/Z6EvDlr+FvAfWrsWHEiEXWlG5JoH3dGUDWBMKFsbg5XBIzx3sQG1JFGEHNWprbgGkM2sAKNqFH9hVbLcN2YUQksczg8Ysyg1CwtIa/ONZhqBO+qwCkzVyKuuijIkxxTQ0S/DKPonVUPFPGpjhZ9/bfnv7H2KVXvEVtIeFWUtaflwUskBcZVjjFSaiXJj3glPjdzMQCaQmPEzvwIzqFGCr6DRFHKa/qgT/lbQ8uhdWPAKUavaNKNoesUtzbcxUaI/DbpWYfCl+YnqJNFVTHvUTdM9XU/2a4BjRKIyh4jzBvWsTILoP4nOt3YFel5bsK8/Tn0OyB1zdijFks39RadutHjgiOesI9+tLdgzFXi9PLIyL5M+eRVhW07bifze8yxcHFxAIq+D5wzOZ/ey+pjiGzmzvWeAv3mrrN89G1J3iwoQcIeoItrfSAPRgHGmBkejK9FwlcZL23wqsFKHIGiD+umnom+bUzdYGUJgKESLXYAA0Wn4diwWxrpIIbNmrTo32MkybNAX+2/CIzZBMHHOA6gvtFCWdgzwRKV6VYKurB2vUfKrW8IcVHnui6+3o+EX+nKYSQPppkvVHiNbCZ2n+1bIz72sGHTz75eNwbMMEXgdxlyZ8m+eHFCABQd2lRjARC1BYxB5dGnUVrFjrmcSvEG3f6tn7qq3GKi8csv/VJye67AuuNVTuipa6YBo9a/h/kECe9qdKghHdK9IZMheapixtrxbUoEdWAUtRNG7jz9cvuvBIjIW+QB/2mDbRsaRtyztoC4ReJzs5l8kE+WgKFpJJwsql+YYWruVr4WNi5Q4y+d9dj1zbvQ6caVxOiCaLGizW/6nA6LHHVfLHbW4agjap40Ef6JucYV/jGvPsXQcnod+MjTpJ2UOGX6eVYhg8gUXpBMbV5fmsT/vRYSr0LbrHFWUkAj1povvZGj2FvzxdYF3qPQRHOJcbtmM9o/4I676ZQKHU+uoZLpRONyZFJ9HiL5SUM3x09pi/7ip7viGY6GS6dvVzSZP9F3Gyf1eF1C8cUBb9uWyzpOv9c1Ym5v4JI5iiIhnv0SuJJUNmRDUrp2HrKKjXRQsON/CNlVxiktb++ZaJV8Wx2Tc1K4g5+toHff5u8dklfFfNgJVYs6AOGrVibbjuQYWrDjCK2SbOIOO/9/nR+p16WqWmUho0pFivs1pV6iAvPu180pDO9IRUnB/de+JRDkHH17+EU+OVixNOpw2PleNMLwExUjd/CzlrNodyuiFTYps2vXGs9KhUCV5NFLeE7M+nCoU6uIv6xi2x+W/fYFAj+m86mbf7wGlFT3LSk+GQ5HTuHRQ7xLzaFSevA5Itt8O4k/tGxalJaCs35cenVFrSwTxZNrz2TSgGP+1WoeUUEDMeIy8y5ppm7J5lRvvIDTFATOAefUrGL8u3e9XW6LTHGJsPUv/T4DniHCNZndvjRb0ORuDmmCe0SjBiTPl0bm5gMGx9iBA4HLr/ZBV1O6OpiSE36LtCo/S7ifhMt3QtmOC5Cl3G8CVTJuz09++HSA1EIUfiBleb1FpyMb3+KdZvRxU1Sl2NtStT5Q8gpzCD8PmY43oPcxVRXLQMHnAlZhyPvJ/foJffj/SSvxOKG/m6taTc0f299FhUvHJjurIe72QNErfpIP4qDqRarPSnS3bo7bqrQjuBh5pr/O2BHNWHIgvdq9D3yV8b9TdWpfM5WebqNFgTPBdsCdJO7laejQKBkr/KZSueQa3jJLaBXQLQ/Ns8PFWpaEdZprLiQeUjdcCLW3AB8mwSNfiBSX1GX5wwH/SvdmYcEA2S/Sr8aECWD1SuOkHHVsAam3l4RskVz0Su0IDEEN69vTZ4Nvjtaa9xa1oQJmOlK/2W1kaY+L3d/aoadk4Z5HkQZ9fSkVtmCjd6LvvSs7zyZkfRkewb8BNdqt/7AxcK6Ju9Te9yzsCNsm6ZXohZBlQcsmht9e1AC6hJcX8zhSRAVm3KqNPuDrLr7DmsjDbU07tODDEo4saKYCKHtTGMDvEEsqMRazerLYXf2IqcGcYelfS4iMgI2S+mc+WDV6r5b7WpXBPN0B/YZpmw/dXr2Hn/3i+q8goy3VZCvMmozcRFKvgZu7/s7H3IyVX3dNgtGB/Zc1bztADOKVDFml3eaSu+1r+G8LbnD0zVbjuRtpBInf7JhZnQFdiV1nAW12wjFqDgSNS5ZOPAVSeZW1pzroVMVOfqTIBU0NJks61iD07hda6nZ944O0t0ZttGr8D6GPc7p3g1PXuu2hNdrwSViVxAjl0uIDKg/T5NE6lg+EnkP/27i2c8YZ+2vZtK814onuK3b28LDAX9u79IQOg3UIpG9tsmyi24s5kKE0sCPHBk8mBeEqVbDuSGsHjeufhAJpIbBtjjg189x5LaO9DLQ+PSCxKT7TejF5W3l88FM7Wl1DM2794M5OaN0nk/ddwHtjdQihmpWJ9ISOoHoUu0a6gLCrvlsdNaMX9XmwJwcN3Uduof4Jbl8EDzkyiLgAwJQ6GEO2U0u5XqKdUcGBG1GCNAVbqw3VSby3UE5fbcn6Iz/8n3PxcR8JEYVmqpVCcG9phgVBgarXaKGrmkJjVz3M90nbkCMzDXUF2I1rTuLnGcKGyH7a7iSZCs0/3yrioDo7AlCqT9RgdcPaiSSNF6faUZRzAf/loby2a8wXB9b9+0r7ioyecNaVA6JFkcw0lL5djba4ook/xsWbPYPCVhWhCmFfjnwpS8Vi6gpkEUQAu88Z9YZHxyGhm8JsUwRJqGqScKQBu3vbaF5sCJU2bZXICTIqE/JRo+0Yx6G6Bz6Abl2ZkS7DltdbFyIpjVJ2UH6a5gYMGx3EDkq2UokNj1P4883ZQQkGyewCPfZrVE8xRvDJsPIl/1uKPuYiCrjARTsk2UQAbpbCgR4IRdRE06N/1qSCQmwf3cFpi2nPfv+/jt4RJU0WBtoYR6RlnVXWLwl10JEGD8lmPgxYJuMEBTppx1EG7q+Bs3U5IvYLbZtmJHQvokIxTgL6y2H3Cdu6bFMFlEu+UX8bS9rbJudsoSD7+ehun9Y3gSxujH/c0AZzlbATDGXoiLwC0RnxHzUYf3DbgECO0IJe9d4lKEyAL7eTHe1LVVp3cGX7HEwlURpUx7LGcWUQhCWaw+ysu6jIyGWQCrZIJa5yxftS7dhLauCa4Xakj7HDVJ3C0OqFOtlJrXYzVVpvnEbDRyetr37wcmwT/X8WWuWPVeKnqpXy1vG7rUy10XPWt+D/TPiEC6s5tM9ZAu0oPX1WKlCQFLjZt/fBXqGXLtagMaWmJkZ7UUnw0rb6ET70pj4JmNN00Vj7DeSOrtAR0R1DSDaPbJtr1F9/piXeqNyTYyG9IbnsK/ClZbgwbvkHG3IULZl8+6pWNpd5zo985/JtLRmdjAwbfyHAdgaZAIu51TR0NifCLp3q83cR41guGaYM1Pz2haly4Qc77HOpKuoX/cxtOnlecn+o9Jy9X8XK7xKjkYTOlZjnKuXSmuHAE9jCpGwGGakLXuBep5fXbLuqbcNtt49ehVn1aFWi1PIDKnWVOa6aiFTBFnPimbw+N6CidHbmi8hbRXaBJe55MR47wqqdU7WQY4aD90u99Y49Yoqc5OFVRvX4gJyQYCyxbcGnpMzmGjw4mV/ANoLTh3fUw1kpRWdH+HoO/0QtwJXNTPE/ltk31iR5HPd7cQN8wmVl6OhZV2pPSx4cb0KP/il8p1xXfbd0464UVETtOuES9luPOBs3EEkjWSf4frHbzcZHKpaoIT/JKcLZh2RjX2zllH0fWm9WMcgE+R+OOXEPuPMUHNwxUL0ALj/MDoBjBIOoE8fzlpEOUlxBCX2xAtvfr1WtXr1X2deoqR0VDqZBfUDEMszKzISYHEgg2/jlbONLLl2BE25KoK+ifaxak86EnMO7dkGMnnCoIqw57lb4k61GLar5+ID1RFXbdhGOgMH/V9uPUUBjcIWpWQeLfL0ikmy3Ny3uDKe8Sc1Seog0Z1IbACZmYhs2a+TosQEuu6Yl1tkqmqVViMlYenW8JkIVQeOya3bpKmc5UX67ZRlfEKCMswDWjiHl0Pj2BtKL6WumqpEPiLhEvdPTN9+cmTrhQuy0FGUOKFMgf2PMW65SN+oRQINpS9m1m1fyMRr6pjLwgyZUCIYkRQ3/p9Ip8fR7qa9fbWllpfoPhEdgiJhDrko0qAF9Qe52SPBj9fSqVivLn878QZxFgdFRJQ2MFrlB54mR+MsPTZze/Ay2zWx+cvebPgnRAkWwnkPF+33Zqr1Z2tKcgQ1ZaUhOGjxJDlwR5RpUSkHfdvx/PRh7oDWwrGoniZVpkHnNInkPnyUsC5/vDJxQmre5wPYbgQylRKjzMsGfRW6SEaBbZhMG3ydj/9K0nfRAy33kKTtSsug4mxwIRTn+mhNn49vkmOzY81x7jtt/km6MwXYoP16/T7g7i5cyAN0aSAmwYNEqBb3ujLdBHLm0A3bDLaLMH8XnefYPci1kLmALoo1UmXSRAbQW32wqJK5xNGmwFeELx0dCYo4j4T9YKYLfLC4wdlMadY8JkHV6Zbr8/MfRVOHcuAacqu+22dcIhSTvuYDay2nHITalVcboH5AQsKkKUSMfoJ/S8S18Y1VoTM4d+DD/dIS1isFUxeRecrG/uiYKMkBr7uRTCsT0JdVQI3h7wpIHoupugiU0CHCs71OAMJXy1jsZ16nxCEIve3ejyZhEztWHQ6Hj0SsQj0+zbAdKLTs9rAZJgm+/JQl3KVN7/KNcyr9UYWYMnbvXigMGVLXknFg9ojmvWDewdExfdEybmBfRj49zheyA3gACZ2sFLvpI2d/fWqVWmR930jofM6IoYksp0EQWyvIN3f67n3MXtEVGOi6iX93LuhemS4b1yn1wyIdjlIPUqqHA7oO41/lhO9nYRuy0uIi7sWyai6q0xPQl4CVaG/rZG2JYPiPeQAJyl26yym7V508f3L0N5xOcgbzcAJ4T71cCxGhacS4sd3sfM8KxX34a1q2Ca0ryMJHlCpQVn1cNbgrsZ73MeBfmuofIT+c4+aWSccbIRLadmK9JBajCKO3apGWyGcVsdllv8Bm3KBTe7/N9CLrPqSrURQ7BQr4159zIZWq7eaWLbRmOUO3xzC0smG7fOATYvlhYrpxsqE01X91SMecI7NZtO7wMgEGnZeah0+1EDMQkkJa6fyUD0XCQOlJMZa7jcgDe3wagexxEcr5j17QVE668iAEdAedyz8dBTJUrGeUd9x3KYM5PafcSfCKJBhu+TxHkzQv2FxegIo971VMZYooUPYUaLkBFsSmYloAGPZUUpXbq5xX9YJ1w1/lpbZTKJJzJ8NUjYCmi6uRiVlIO4gt3oI5jAyeIJ3U1/SZBceX/qCxgByYtCoE1evCzlKfnb4cnFxopsUO/6zIDp+nQ8DftlI3a14+Eo7/mRGGO3pAVuS0U4OcJC9St+VBirVzE9vE/ggqG5SGsLXIKKk20YZhf6mzYnPQNPfb0asTnAhH0VDrhnpbkwcVyzVX/D+IQq2IDYE+Xjc/DnuPsDoXO8jAITe4CpN04+/howhpX1SKPksNtBwxsbWXX/kK40GHaX/BNc8TinAjdxk0DZ8fjdYt26TzeaGjkSKi/fmiWUudOlUuBtGwiCEZ2jrPqV4g/defHvCrZZcelHa8GfPgo7Ma8IaP7wvBUXLbJyUPoNlbUIleaaoTM3lr7dr3l1cM/nmopEosqu+h0CBBYf/Gte7Ggb2GLSc2G2Q49DNNiJyVw2ThX5gtegq/d4SA1IpBCbMA0Mch+sGKcs4/UoKkU/wBrjqbtNCjYYdsyy1eaya3ztUJxJyYWfQxkwpcdePWali+Wf2zkjEqi4npeUUgE2PbFvZittrvT4B/KEvLYpOJI5Hbs5FLoGBj2rLB7y9NhJwJgNxzkqmVDDi9QcEnYM6alp1mtyBmrn3zbdfwy1ueyCBgYE1YP6pc6o3RZiwMLbuIs3YYGICZ+iXhrUofnZJPaQ2G34rm6DQGymirikqDIM+h+VH2lqT5zsAKKKqGTPKu1Yj7XAvO+u6QtwvkjWNy5vNC3BmzrQo+oMk+Rhfh5/Ad476RbyDdfd5u3b2aeufqmZnqVF4S+n/6hqL3wXRMcw4hYGnavDAHeojPaaHWZ0QiW9K52q8NrFdr4F6HcHj+FfKMQ+xfLuXMh4r3rclLIDyLdbxH3IZi84XzveBZjg0paQuYk87uyjrGARholNdpRw9c651m0IcSsV36mcpT/BWN2M1lDxkXrzlH+ytBAEgIFC92yfGi1ucSISdakBPKiDd2+MQn3RpU/v1ziJrILiroVRZWxyPeKVoi4DMDwOku/VFiRIi1duZjlDiwH6D7nNvmlrKLaco9LRAL/s2+orL6XaBAgRLI3H39+/e1a7BzcDJcJgF8hQydIC85YiitJMj6yYDkXYjb9M+TayH7wQRA9fnGPISr2t7IbIHGigz6hYpQTiWek6LZmvRKkX4g5uRTMnx7Z6U58kL6b8xYrdUt6OORljj2AC3+W1Wzgc188CeNdhLRgbUJMzyoHVLGHL575G4H8fbMJWyyqZPY2B9p3pF1eWqX07EQWaXdHGU+pvruSmq1OYE0jUv4Spqz0cochpQiKYxDGQf8Qy+ZWYwKmKRxW+GIXMDd011CHsnsV4P1u2H8z9IX12QPcf9tf2fCEz+oRIjKO2UVk7KHoPPyGYpWaxmQJr0GdW3pm3Sb7roq8EkRWqu63kEu5hupSK1sOgvoZFSQzOaxcOQGEAsLEXa50V83dYpwTkiZVNXvhfBrrAd6U/d1fZHxfRX+Ch7mHX5+4xM1WNARNs7mWPwgvQRdTPUP9qT3iLMG8f/h/yi6IC1frBfQK/b/27AfPsITEa1eS0OULmrghend2yOYbAqrMYzPhkcIR1n8rriZ1q48yiycOeGdNbG+k/9jQGw5vZxAK8F2kJPwNzvbQmJqULSPA/9rttj7WmPVbOPjOa0WkNcMGLNTZENr91AYuHYd0aimkuJer16PCDAQauQ4yI5ke0CMZLcccl9W8U1z+9KClg/NDa2KMQZw+QPFls/GQsG3qcT2X8W5/M+wab00hjRaHz2q3TMomIlWQgD0DPsoFv1CZCZrst+S4GEW2mviBXfR5cok2wHdiLrGGTIHUqSKnFvF3DqiuzXAcAqhtpqPOww4mVrVNN8Lk4qdu3NsYrWjleJx3VKI6XO6/OuCqc37mf9JP7U+XRNVJ/XuEEpou0cAVMiQVLEqX3OaZamaALc8q5m3OpVdsgO2J0mZObYG0G16o4F3Jyjr6eroF8luT6UB45aqM8l6if/qJiIUR9iM73KPtalkrLLd6o3543bj1rIYwJfIbGbg2UpnGZHzpax8JDBqRFCRR9VyAhHrPBzh9l5f0CcIXAjkek4CiDg1bdQ1s5GvQd+lP7CbzyGrd56IGw/BcTzsNUQreQ1lyx8CTZT9w7XhDVmPpFOZnjafjLIqKeZVjPu7WCgGmJpYykcWJ62ZrrsKedVXbDxMNvtpafBSLyVq2hq1U/ixjI40PeTu+0kkm4XXCqRU0ccR9I6VpnPrFmCAOdJB4uoC97Z1yIDJDHR/s/a0ULgByO8a89yI7YY23EE1GJXkXHx+f9xYKEAA/dONclxSMep+++ERXIXdFkK34EnYmIQJLd+yU21evKHb3TfQxG5hHSg4nuUVtjbb/gJmZZ7YQDgkpOzG2VgtWM9pTv0F9Fyr3jvublR/F0xl2mlgIxRnvR9EdNqJ2ASYPW0rAx3JT+oJ0ouys73gH0Vi5y2+eH9udwnPiyJFmrR4wbzX5rXRIMP2hVsHMsFOflsK7Qg6hhp4s1HazUmqoikZAo0pYpDWNe4Q+K4zZXldfAOy7zijJIS3+lpfngXJ4SG/tceGTCH0n9tIqvB46pUfntURbH8y8pH9fpZc3A3/cN5NKFdq4Jiig6CUmfezuWfOFctZ99+s24iDrJR/QpP8h3lWMLiuHArqHKidJD6EZ7xTR642dO/+CLRCm2dEW9bM5/ZcqqFYcSZx0jbF+BWQa6QM9Fop9uS7lhYee9kVRIOxE2pr6mEqcy2tntahGIJGKfST0kFsvAfGk0+pUlZvVE1fZhxuB1/VFI3/26f+njETPMn8HsM9aSkHo2av6UA4V8bT/UeGHVMdfhPLDErLM2e5J9T4h1sZSy3vDl0YwU3hBpdMzP3ODR0omlGX06QeQToy25LCqRsbHtYYNFvXTp/mTFBsthlTlDyEWfDqPTdF1xFc1OEI8mNWBCctIpEvtHHTzEI4YpyEdjVrfGWqkvVSDaZZj7PrtfTKxSOjvDwfxB/GHGXWkRlXHZEfJoJI9ZGxVHvedaLvkyay2wZErzgCRAEBdPi6JIRdBNd3/6xAhg2rH/23ADP+tykfTNw+muECjCDhsYBNRTSuzN93/B3Hl06HhPzgatxogrHVfAypzzY13XyYufzng9ychMDwpVtR0IxDvb8s5ZfSDCeI/0M9Wm7xcW4Qb8Y1rBuJuHjUjpBl/c/T7BBGOcFXLElPCpgpjwFC5aa0JVQrmfc0JDq84fp8Tb/bFSx9sdTgLoG74gxxKKFYqASLiNNoKjEG0T743HQYL//QzIShsLmFBOSt16j+s26PeC7V3+LzRk4ecbL40m7QgGGeF5IKKMvDiAwG2Tq+KESz4wghh2Dnsvf7fXsJYtwbp82ZgMyLORDNgRXaKDnXz8i+xb8nylfpZXvTad+aoJF1fwIwiHCrnp+vLmfE+4y3rgizMu6+ONXaXWO2R0zGyXh9m2rbZeAGrG8xQGlKPoQ7N4hlmS3IHoa3vDD6agJ7wwsPwpKsYGXwSy2JHEH8gUSRvJPhiycOsIyZ/y78VlYrxWwhrqq00hX2UM8fqMkuyfwdqbf9qapFM98Hbs7Lbc462cTWCte4RELbljiCLsHnRx+x4D8s9Gd+ao+Z2ZY6ZPYYPjCt+tWaczcIT/9NdLO3kAyGTaC/XHBQJN9qeIcNvfIAJDNEYfrSDvB1PcLfN3f+7pJYQw8FVlNagyJPbHlO99qdlI1EopxgxajWsrES/2BPPAD8VCgaIN6zvHiJtkS9xO4gkvlt8YaDSglDJ8UUX1YBp/Iy7YIwim/Lfk3C49KvwZ5yWymjZ1b1Q6BzIvppSYKfgA9CTwrjUKE6Tm7MEIgHhvFoMb9/5LBTXSNMcJx6JsNTuPK8v0i/W1uFUt7KrYNyNqJegkSNPTL6oV8mumS/mptovsjWLkJgOow854WSKoJlf2kCDeY+OXSB7957RlDtM8vEuvDp77HIFMptq9giQBSoniMpimIh6t+ebnB07oA8m4BxzKffw9T1lW8/hThCH9G8Hace5QBR0S7TYYflpwmGn2YLI/LWzVYAsqzK36Lv81wnw/eFheFtE4L783Y8nMhvMnPk7aytOshoiIbDi4qOTnbyeLc0yMeIt5G7Cu4P0vMBTw3QR9OkJzTfc6XqEcu1HoTJfMUqG6ryfYT7NsPytal2vofEanyJIDQZJE0GOn/gHXEgqpLFFgAR+4ofnWK/3+xRrr0DnE3m/Mi4AS9vGOQb/x/UKJ/s5tmkN71m3nVaO8BQAybw6+62JO/fyiIJl9UITel57jgoOvYgmGKr+XUcSwFnujRS5UhVkz2Vk2U8LDIgAqe7at6TW+E58hlr3v9tEQFqkLKgnz2dWiFD9NY7hTtnXE6RVhHjzObZBes27qcS1PyhfYsuGrSSvshac0Ya00cjvOFZ2CJEiRRyayrURXZcsu0m9AfddmRxdbbsb8e35yU5AXo5LQUUGyUbW+RAdUb6EM/HN5hqGqcgiq8/EVdlROcBG3rsiQpoZddxztWgTLoIeaWbXlAla2wcb0d1JsN/zD0yClTDfOAW7iRP5nSKXv+nKwK0IV5OS+VrBZKy5DXrD05VO9Mr4x2n/GoHnDQM7mTYQV/0Nw183WHwiBRRwgajUfPbWZuFjSDs2yt5M5ej3GaDSw+V5KSeHYSOBgIGB0W8OvXXyFQN9b6+juM0Dh48Riknfrpi1VZnxSARzOp7N5IoH32tGl1KgFDWWAdeZ3vD6EdxeuqMiupuWKc3ivmhdJ/yOF7FMDnokgR9B8/Ja+nLjIf0YY/EIQKKl/m4ZMbsZlFlsTMtoR3u/Vscbwedj2pYVHwhHQ+61FiHlyGFM8I7C3FovKSmK+QwhzuFhDZyZGTnPaIaZP6LO9499RHA4nQnKz1R33Me5qdUz3r8P9EeGuWFfOSXs6lztRHHdkBNDWVKiHsZIsYJwyPbwqWmLe0eiKzmaf85CAoqxxnHOLQDs2Y/NzcvS3uYbhcS5IS1ZgDVWm7olSizUlgJS5HshKNad2Hhh6hS6Yme7F7JblKow3DiNpnF9l8+Kbn7dmTapyW/ZKVeY6IdrCgwh4nDSsPwJmbNP8LznAOlq7FHnadrTAbQ+dtSpM9BKtLCuIh5A6tVpLnwQiUPBI5kMv+149pTiqDM/jflL2RA9kMmwGPR1mMBSj6lBVV3UazvKnSFuss8VvFBGA4nLkfggaPDPnYk9aXGz0zINh0FlluDas+4ykVEkPFTrEF+DAwdyi/lxvZEPg0SjN6LCQscAwXzxd5mPY8Vz5g28vsXwPlE5rOZJHQIdv5nGg9ZXGVqYAWpcLLJlGFmlQeiTIX6njnJRcQFdjJHboaUoY/cQPTITb2jENvTEdkf1yiJ+K8UBh+65GqMfLan5bwWkOifepsEdCBU"
+        "iv": "zdCjhdsGakmIvUSj",
+        "data": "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"
     };
 
-    let OFFICIAL_ITINERARY = [];
+    const DEFAULT_WORKER_URL = "https://nossos-planos.joaogabrielpadua.workers.dev";
+    const ROOM_KEY = "nossos-planos-v1";
+
     let TIDES = [];
     let GALLERY_DATA = [];
     let sessionAesKey = null;
-    let appState = null; // { balances, expenses, updatedAt }
-    let formPayer = "joao";
+    let sessionAutoPin = "";
+    let appItems = []; // Unified syncable E2EE records: kind = plan | day | expense | checklist
+    let activePlanId = "";
     let activeTab = "gastos";
+    let formPayer = "joao";
     let syncTimer = null;
     let lastPresenceAt = 0;
     let logsData = { sessions: [], logs: [], serverNow: null };
     let logFilter = "all";
 
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function safeUrl(u) {
+      const s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function fmt(n) {
+      return "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    }
+
+    function bytesToB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fmtBrDateTime(iso) {
+      if (!iso) return "—";
+      try {
+        return new Intl.DateTimeFormat("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+          day: "2-digit", month: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        }).format(new Date(iso));
+      } catch (e) { return iso; }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
     function getDeviceId() {
-      let id = localStorage.getItem("paraty_device_id");
+      let id = localStorage.getItem("planos_device_id") || localStorage.getItem("paraty_device_id");
       if (!id) {
         id = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
-        localStorage.setItem("paraty_device_id", id);
       }
+      localStorage.setItem("planos_device_id", id);
       return id;
     }
 
@@ -705,7 +960,7 @@
     }
 
     function getActor() {
-      return localStorage.getItem("paraty_device_actor") || "desconhecido";
+      return localStorage.getItem("planos_device_actor") || "desconhecido";
     }
 
     function actorName(a) {
@@ -714,10 +969,17 @@
       return "❓ Não identificado";
     }
 
+    function activePlanObj() {
+      const plans = getPlans();
+      return plans.find((p) => p.id === activePlanId) || plans[0] || null;
+    }
+
     function tabLabel(t) {
-      if (t === "gastos") return "💸 Gastos & Caixa";
-      if (t === "roteiro") return "📅 Roteiro Oficial";
-      if (t === "galeria") return "📸 Fotos & Marés";
+      const pl = activePlanObj();
+      const prefix = pl ? `[${pl.emoji || "📌"} ${pl.title}] ` : "";
+      if (t === "gastos") return prefix + "💸 Gastos";
+      if (t === "roteiro") return prefix + "📅 Roteiro";
+      if (t === "extras") return prefix + "📌 Notas & Checklist";
       if (t === "logs") return "🛰️ Acessos & Logs";
       return t || "—";
     }
@@ -739,7 +1001,7 @@
     }
 
     function setActor(who) {
-      localStorage.setItem("paraty_device_actor", who);
+      localStorage.setItem("planos_device_actor", who);
       syncActorUI();
       if (who === "joao" || who === "anna") {
         formPayer = who;
@@ -752,7 +1014,7 @@
         actor: getActor(),
         deviceId: getDeviceId(),
         platform: getDevicePlatform(),
-        tab: activeTab
+        tab: activeTab === "logs" ? "logs" : ((activePlanObj()?.title || "plano") + ":" + activeTab)
       };
     }
 
@@ -768,10 +1030,29 @@
       };
     }
 
-    function bytesToB64(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
+    function getSyncConfig() {
+      return {
+        worker: localStorage.getItem("planos_worker_url") || DEFAULT_WORKER_URL,
+        pin: localStorage.getItem("planos_worker_pin") || ""
+      };
+    }
+
+    async function encryptJson(obj) {
+      if (!sessionAesKey) throw new Error("Chave E2EE ausente");
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(JSON.stringify(obj));
+      const buf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, sessionAesKey, plain);
+      return { iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(buf)) };
+    }
+
+    async function decryptJson(blob, keyOverride = null) {
+      const k = keyOverride || sessionAesKey;
+      const buf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(blob.iv) },
+        k,
+        b64ToBytes(blob.data)
+      );
+      return JSON.parse(new TextDecoder().decode(buf));
     }
 
     async function decryptLedger(passphrase) {
@@ -801,24 +1082,6 @@
       throw new Error("Senha inválida");
     }
 
-    async function encryptJson(obj) {
-      if (!sessionAesKey) throw new Error("Chave E2EE ausente");
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const plain = new TextEncoder().encode(JSON.stringify(obj));
-      const buf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, sessionAesKey, plain);
-      return { iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(buf)) };
-    }
-
-    async function decryptJson(blob, keyOverride = null) {
-      const k = keyOverride || sessionAesKey;
-      const buf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: b64ToBytes(blob.iv) },
-        k,
-        b64ToBytes(blob.data)
-      );
-      return JSON.parse(new TextDecoder().decode(buf));
-    }
-
     async function logEvent(eventType, summary, details = "", itemId = "") {
       const { worker, pin } = getSyncConfig();
       if (!worker || !pin) return;
@@ -833,39 +1096,38 @@
         } catch (e) {}
       }
       try {
-        await fetch(`${worker}?action=log&room=paraty-jan-2027-v2`, {
+        await fetch(`${worker}?action=log&room=${encodeURIComponent(ROOM_KEY)}`, {
           method: "POST",
           headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            ...c,
-            eventType,
-            itemId,
-            summary: sendSummary,
-            details: sendDetails
-          })
+          body: JSON.stringify({ ...c, eventType, itemId, summary: sendSummary, details: sendDetails })
         });
       } catch (e) {}
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    // Helpers de estado multi-planos
+    function getPlans() {
+      return appItems
+        .filter((it) => it && it.kind === "plan" && !it.deleted)
+        .sort((a, b) => (a.sortOrder || 999) - (b.sortOrder || 999));
     }
 
-    function fmt(n) {
-      return "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function getPlanDays(planId) {
+      return appItems
+        .filter((it) => it && it.kind === "day" && it.planId === planId && !it.deleted)
+        .sort((a, b) => (a.sortOrder || 999) - (b.sortOrder || 999));
     }
 
-    function b64ToBytes(b64) {
-      const bin = atob(b64);
-      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    function getPlanExpenses(planId) {
+      return appItems.filter((it) => it && it.kind === "expense" && it.planId === planId && !it.deleted);
     }
 
-    // Mescla local + remoto por updatedAt (evita perda quando João e Anna lançam juntos)
-    function mergeExpenseLists(localList, remoteList) {
+    function getPlanChecklists(planId) {
+      return appItems
+        .filter((it) => it && it.kind === "checklist" && it.planId === planId && !it.deleted)
+        .sort((a, b) => (a.sortOrder || 999) - (b.sortOrder || 999));
+    }
+
+    function mergeItemLists(localList, remoteList) {
       const map = new Map();
       (localList || []).forEach((it) => { if (it && it.id) map.set(it.id, it); });
       (remoteList || []).forEach((it) => {
@@ -878,74 +1140,64 @@
       return Array.from(map.values());
     }
 
+    async function serializeItemsForCloud(list) {
+      const out = [];
+      for (const item of (list || [])) {
+        if (!item || !item.id) continue;
+        const e2ee = await encryptJson(item);
+        out.push({ id: item.id, updatedAt: item.updatedAt || Date.now(), deleted: !!item.deleted, e2ee });
+      }
+      return out;
+    }
+
+    async function hydrateItemsFromCloud(cloudList) {
+      const out = [];
+      for (const row of (cloudList || [])) {
+        if (!row || !row.id) continue;
+        try {
+          if (row.e2ee && row.e2ee.data) {
+            const plain = await decryptJson(row.e2ee);
+            out.push({ ...plain, id: row.id, updatedAt: row.updatedAt || plain.updatedAt || Date.now(), deleted: !!(row.deleted || plain.deleted) });
+          } else {
+            out.push(row);
+          }
+        } catch (e) {}
+      }
+      return out;
+    }
+
+    function persistLocalAndRender() {
+      localStorage.setItem("planos_state_v1", JSON.stringify({ items: appItems, updatedAt: new Date().toISOString() }));
+      renderAll();
+    }
+
     function saveState(forceReset = false, auditEvents = []) {
-      appState.updatedAt = new Date().toISOString();
-      localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
-      renderExpenses();
+      persistLocalAndRender();
       pushCloud(forceReset, auditEvents);
-    }
-
-    const DEFAULT_WORKER_URL = "https://paraty-sync.joaogabrielpadua.workers.dev";
-
-    function getSyncConfig() {
-      return {
-        worker: localStorage.getItem("paraty_worker_url") || DEFAULT_WORKER_URL,
-        pin: localStorage.getItem("paraty_worker_pin") || ""
-      };
-    }
-
-    async function serializeExpensesForCloud(list) {
-      const out = [];
-      for (const x of (list || [])) {
-        const e2ee = await encryptJson({
-          date: x.date, title: x.title, cat: x.cat, payer: x.payer, method: x.method,
-          amount: x.amount, status: x.status, prePaid: !!x.prePaid, unplanned: !!x.unplanned, note: x.note || ""
-        });
-        out.push({ id: x.id, updatedAt: x.updatedAt || Date.now(), deleted: !!x.deleted, e2ee });
-      }
-      return out;
-    }
-
-    async function hydrateExpensesFromCloud(list) {
-      const out = [];
-      for (const x of (list || [])) {
-        if (!x || !x.id) continue;
-        if (x.e2ee && x.e2ee.data) {
-          try {
-            const plain = await decryptJson(x.e2ee);
-            out.push({ id: x.id, updatedAt: x.updatedAt || 0, deleted: !!x.deleted, ...plain });
-          } catch (e) {}
-        } else {
-          out.push(x);
-        }
-      }
-      return out;
     }
 
     async function pushCloud(forceReset = false, auditEvents = []) {
       const { worker, pin } = getSyncConfig();
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
-      if (!worker || !pin || !appState || !sessionAesKey) {
+      if (!worker || !pin || !sessionAesKey || !Array.isArray(appItems)) {
         dot.className = "sync-dot";
         lbl.textContent = !pin ? "Sem PIN API" : "Tempo Real OFF";
         return;
       }
       try {
-        const balancesCipher = await encryptJson(appState.balances);
-        const encExpenses = await serializeExpensesForCloud(appState.expenses);
+        const encItems = await serializeItemsForCloud(appItems);
         const encAudit = [];
         for (const ev of (auditEvents || [])) {
           const enc = await encryptJson({ summary: ev.summary || "", details: ev.details || "" });
           encAudit.push({ eventType: ev.eventType, itemId: ev.itemId || "", summary: "[E2EE]", details: JSON.stringify({ enc }) });
         }
-        const res = await fetch(`${worker}?room=paraty-jan-2027-v2`, {
+        const res = await fetch(`${worker}?room=${encodeURIComponent(ROOM_KEY)}`, {
           method: "PUT",
           headers: buildSyncHeaders(pin, { "Content-Type": "application/json" }),
           body: JSON.stringify({
-            e2eeVersion: 2,
-            balancesCipher,
-            expenses: encExpenses,
+            e2eeVersion: 3,
+            items: encItems,
             reset: forceReset,
             client: getClientMeta(),
             auditEvents: encAudit
@@ -953,11 +1205,10 @@
         });
         if (res.ok) {
           const merged = await res.json();
-          if (merged && Array.isArray(merged.expenses)) {
-            appState.expenses = await hydrateExpensesFromCloud(merged.expenses);
-            appState.updatedAt = merged.updatedAt;
-            localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
-            renderExpenses();
+          const rawList = merged.items || merged.expenses || [];
+          if (Array.isArray(rawList) && rawList.length > 0) {
+            appItems = await hydrateItemsFromCloud(rawList);
+            persistLocalAndRender();
           }
           dot.className = "sync-dot on";
           lbl.textContent = "Tempo Real ON (E2EE)";
@@ -979,7 +1230,7 @@
       const { worker, pin } = getSyncConfig();
       const dot = document.getElementById("sync-dot");
       const lbl = document.getElementById("sync-label");
-      if (!worker || !pin || !appState || !sessionAesKey) {
+      if (!worker || !pin || !sessionAesKey) {
         dot.className = "sync-dot";
         lbl.textContent = !pin ? "Sem PIN API" : "Tempo Real OFF";
         if (!silent) showToast("Desbloqueie novamente ou confira Tempo Real");
@@ -990,7 +1241,7 @@
       if (sendPresence) lastPresenceAt = nowMs;
       const c = getClientMeta();
       const q = new URLSearchParams({
-        room: "paraty-jan-2027-v2",
+        room: ROOM_KEY,
         actor: c.actor,
         deviceId: c.deviceId,
         platform: c.platform,
@@ -1013,21 +1264,20 @@
         const remote = await res.json();
         dot.className = "sync-dot on";
         lbl.textContent = "Tempo Real ON (E2EE)";
-        if (remote && Array.isArray(remote.expenses) && remote.expenses.length > 0) {
-          const remotePlain = await hydrateExpensesFromCloud(remote.expenses);
-          const before = JSON.stringify(appState.expenses);
-          appState.expenses = mergeExpenseLists(appState.expenses, remotePlain);
-          const after = JSON.stringify(appState.expenses);
+        const rawList = remote.items || remote.expenses || [];
+        if (Array.isArray(rawList) && rawList.length > 0) {
+          const remotePlain = await hydrateItemsFromCloud(rawList);
+          const before = JSON.stringify(appItems);
+          appItems = mergeItemLists(appItems, remotePlain);
+          const after = JSON.stringify(appItems);
           if (before !== after) {
-            appState.updatedAt = remote.updatedAt || new Date().toISOString();
-            localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
-            renderExpenses();
+            persistLocalAndRender();
             if (!silent) showToast("Atualizado em tempo real!");
           } else if (!silent) {
             showToast("Tudo sincronizado!");
           }
-        } else if (remote && Array.isArray(remote.expenses) && remote.expenses.length === 0) {
-          await pushCloud(false, [{ eventType: "STATE_INIT", summary: "Cofre E2EE inicializado na nuvem" }]);
+        } else {
+          await pushCloud(false, [{ eventType: "STATE_INIT", summary: "Cofre multi-planos E2EE inicializado na nuvem" }]);
           if (!silent) showToast("Nuvem E2EE inicializada!");
         }
         if (activeTab === "logs" && sendPresence) loadLogsTab(true);
@@ -1037,152 +1287,252 @@
       }
     }
 
-    function computeTotals() {
-      const b = appState.balances;
+    function methodLabel(m) {
+      if (m === "cc") return "João • CC Inter";
+      if (m === "porquinho") return "João • Porquinho";
+      if (m === "flash") return "João • Flash";
+      if (m === "joao_reserva") return "João • Reserva / LCI / USDT";
+      if (m === "joao_outro") return "João • Dinheiro / Outro";
+      if (m === "anna_reserva") return "Anna • Reserva / Conta";
+      if (m === "anna_dinheiro") return "Anna • Dinheiro / Outro";
+      return "Anna • Cartão / Pix";
+    }
+
+    function populateMethodSelect(selectEl, payer, plan) {
+      const isParatyAcc = plan && plan.budgetMode === "paraty_accounts";
+      if (payer === "joao") {
+        const porqLbl = (plan && plan.accountLabels && plan.accountLabels.porqName) || "Reserva / Conta Dedicada";
+        selectEl.innerHTML = isParatyAcc
+          ? `<option value="cc">CC Inter / Pix</option><option value="porquinho">${esc(porqLbl)}</option><option value="flash">Flash Benefícios</option><option value="joao_outro">Dinheiro / Outro</option>`
+          : `<option value="cc">João • CC Inter / Pix</option><option value="joao_reserva">João • Reserva / LCI / USDT</option><option value="joao_outro">João • Dinheiro / Outro</option>`;
+      } else {
+        selectEl.innerHTML = isParatyAcc
+          ? `<option value="anna">Cartão / Pix Anna</option><option value="anna_dinheiro">Dinheiro / Outro</option>`
+          : `<option value="anna">Anna • Cartão / Pix</option><option value="anna_reserva">Anna • Reserva / Conta</option><option value="anna_dinheiro">Anna • Dinheiro / Outro</option>`;
+      }
+    }
+
+    function updateFormMethods() {
+      const plan = activePlanObj();
+      populateMethodSelect(document.getElementById("tx-method"), formPayer, plan);
+      document.getElementById("pick-payer-joao").className = formPayer === "joao" ? "payer-btn active-joao" : "payer-btn";
+      document.getElementById("pick-payer-anna").className = formPayer === "anna" ? "payer-btn active-anna" : "payer-btn";
+    }
+
+    function computePlanTotals(plan) {
+      const exps = getPlanExpenses(plan.id);
       let spentNew = { cc: 0, porquinho: 0, flash: 0 };
       let paid = { joao: 0, anna: 0 };
       let planned = { joao: 0, anna: 0 };
 
-      appState.expenses.forEach((tx) => {
-        if (tx.deleted) return;
+      exps.forEach((tx) => {
         const val = Number(tx.amount) || 0;
         if (tx.status === "paid") {
           if (tx.payer === "anna") paid.anna += val;
           else paid.joao += val;
-          if (!tx.prePaid && spentNew[tx.method] !== undefined) {
-            spentNew[tx.method] += val;
-          }
+          if (!tx.prePaid && spentNew[tx.method] !== undefined) spentNew[tx.method] += val;
         } else {
           if (tx.payer === "anna") planned.anna += val;
           else planned.joao += val;
         }
       });
 
-      const ccNow = b.ccInitialAfterDeposits - spentNew.cc;
-      const porqNow = b.porquinhoParaty - spentNew.porquinho;
-      const flashNow = b.flash - spentNew.flash;
-      const totalJoaoNow = ccNow + porqNow + flashNow;
-      const projJoaoEnd = totalJoaoNow - planned.joao;
+      const couplePaid = paid.joao + paid.anna;
+      const couplePlanned = planned.joao + planned.anna;
+      const coupleAll = couplePaid + couplePlanned;
 
-      return {
-        ccNow,
-        porqNow,
-        flashNow,
-        totalJoaoNow,
-        projJoaoEnd,
-        paid,
-        planned,
-        couplePaid: paid.joao + paid.anna,
-        couplePlanned: planned.joao + planned.anna,
-        coupleAll: paid.joao + paid.anna + planned.joao + planned.anna
-      };
-    }
-
-    function methodLabel(m) {
-      if (m === "cc") return "João • CC Inter";
-      if (m === "porquinho") return "João • Porquinho";
-      if (m === "flash") return "João • Flash";
-      if (m === "joao_outro") return "João • Dinheiro/Outro";
-      if (m === "anna_dinheiro") return "Anna • Dinheiro/Outro";
-      return "Anna • Cartão/Pix";
-    }
-
-    function updateFormMethods() {
-      const sel = document.getElementById("tx-method");
-      if (formPayer === "joao") {
-        sel.innerHTML = `
-          <option value="cc">CC Inter / Pix</option>
-          <option value="porquinho">Porquinho Paraty</option>
-          <option value="flash">Flash Benefícios</option>
-          <option value="joao_outro">Dinheiro / Outro</option>
-        `;
-      } else {
-        sel.innerHTML = `
-          <option value="anna">Cartão / Pix Anna</option>
-          <option value="anna_dinheiro">Dinheiro / Outro</option>
-        `;
+      if (plan.budgetMode === "paraty_accounts" && plan.balances) {
+        const b = plan.balances;
+        const ccNow = (b.ccInitialAfterDeposits || 0) - spentNew.cc;
+        const porqNow = (b.porquinhoParaty || 0) - spentNew.porquinho;
+        const flashNow = (b.flash || 0) - spentNew.flash;
+        const totalJoaoNow = ccNow + porqNow + flashNow;
+        const projJoaoEnd = totalJoaoNow - planned.joao;
+        return { mode: "paraty_accounts", ccNow, porqNow, flashNow, totalJoaoNow, projJoaoEnd, paid, planned, couplePaid, couplePlanned, coupleAll };
       }
-      document.getElementById("pick-payer-joao").className = formPayer === "joao" ? "payer-btn active-joao" : "payer-btn";
-      document.getElementById("pick-payer-anna").className = formPayer === "anna" ? "payer-btn active-anna" : "payer-btn";
+
+      const target = Number(plan.budgetTarget) || 0;
+      const remaining = target - coupleAll;
+      return { mode: "plan_budget", target, remaining, paid, planned, couplePaid, couplePlanned, coupleAll };
+    }
+
+    function renderPlanTabs() {
+      const plans = getPlans();
+      if (!activePlanId || !plans.some((p) => p.id === activePlanId)) {
+        activePlanId = plans[0] ? plans[0].id : "";
+      }
+      if (activePlanId) localStorage.setItem("planos_active_plan", activePlanId);
+
+      const nav = document.getElementById("plan-tabs");
+      nav.innerHTML = plans.map((p) => `
+        <button type="button" class="plan-pill ${p.id === activePlanId ? "active" : ""}" data-plan-id="${esc(p.id)}">
+          <span>${esc(p.emoji || "📌")}</span>
+          <span>${esc(p.title)}</span>
+          ${p.dates ? `<span class="plan-dt">${esc(p.dates)}</span>` : ""}
+        </button>
+      `).join("") + `<button type="button" class="plan-pill add-plan" id="new-plan-tab-btn">➕ Novo Plano</button>`;
+
+      nav.querySelectorAll("[data-plan-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextId = btn.dataset.planId;
+          if (nextId === activePlanId) return;
+          activePlanId = nextId;
+          localStorage.setItem("planos_active_plan", activePlanId);
+          renderAll();
+          const pl = activePlanObj();
+          logEvent("NAV_PLAN", `Alternou para plano: ${pl ? pl.emoji + " " + pl.title : nextId}`, { aba: activeTab });
+        });
+      });
+
+      document.getElementById("new-plan-tab-btn").addEventListener("click", () => openPlanModal(null));
+    }
+
+    function renderPlanBanner() {
+      const pl = activePlanObj();
+      if (!pl) return;
+      document.getElementById("active-plan-title").textContent = `${pl.emoji || "📌"} ${pl.title}`;
+      document.getElementById("active-plan-dates").textContent = pl.dates || "Sem data definida";
+      document.getElementById("active-plan-sub").textContent = pl.subtitle || "Plano personalizado do casal";
+      document.getElementById("tx-plan-pill").textContent = `Plano: ${pl.emoji || "📌"} ${pl.title}`;
     }
 
     function renderExpenses() {
-      const t = computeTotals();
-      document.getElementById("bal-cc").textContent = fmt(t.ccNow);
-      document.getElementById("bal-porquinho").textContent = fmt(t.porqNow);
-      document.getElementById("bal-flash").textContent = fmt(t.flashNow);
-      document.getElementById("bal-total-joao").textContent = fmt(t.totalJoaoNow);
-      document.getElementById("bal-proj-joao").textContent = `Sobra proj.: ${fmt(t.projJoaoEnd)}`;
-      document.getElementById("bal-proj-joao").className = "kpi-sub " + (t.projJoaoEnd >= 0 ? "ok-txt" : "bad-txt");
+      const pl = activePlanObj();
+      if (!pl) return;
+      const t = computePlanTotals(pl);
+      const cardsEl = document.getElementById("finance-cards");
 
-      document.getElementById("sum-anna-paid").textContent = fmt(t.paid.anna);
-      document.getElementById("sum-anna-plan").textContent = fmt(t.planned.anna);
-      document.getElementById("sum-couple-paid").textContent = fmt(t.couplePaid);
-      document.getElementById("sum-couple-paid-sub").textContent = `Anna ${fmt(t.paid.anna)} + João ${fmt(t.paid.joao)}`;
-      document.getElementById("sum-couple-all").textContent = fmt(t.coupleAll);
-      document.getElementById("sum-couple-plan-sub").textContent = `Previsto restante: ${fmt(t.couplePlanned)}`;
+      if (t.mode === "paraty_accounts") {
+        const al = pl.accountLabels || {};
+        cardsEl.innerHTML = `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 style="margin:0;">${esc(al.joaoTitle || "Caixa 1")}</h2>
+              <span class="badge badge-joao">${esc(al.joaoBadge || "Despesas")}</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-lbl">${esc(al.ccName || "Conta")}</div><div class="kpi-val">${fmt(t.ccNow)}</div><div class="kpi-sub">${esc(al.ccSub || "—")}</div></div>
+              <div class="kpi"><div class="kpi-lbl">${esc(al.porqName || "Reserva")}</div><div class="kpi-val">${fmt(t.porqNow)}</div><div class="kpi-sub">${esc(al.porqSub || "—")}</div></div>
+              <div class="kpi"><div class="kpi-lbl">${esc(al.flashName || "Benefícios")}</div><div class="kpi-val">${fmt(t.flashNow)}</div><div class="kpi-sub">${esc(al.flashSub || "—")}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Total Disponível</div><div class="kpi-val ok-txt">${fmt(t.totalJoaoNow)}</div><div class="kpi-sub ${t.projJoaoEnd >= 0 ? "ok-txt" : "bad-txt"}">Sobra proj.: ${fmt(t.projJoaoEnd)}</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 style="margin:0;">${esc(al.annaTitle || "Resumo Casal")}</h2>
+              <span class="badge badge-anna">${esc(al.annaBadge || "Hospedagem")}</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-lbl">Anna Já Pagou</div><div class="kpi-val ok-txt">${fmt(t.paid.anna)}</div><div class="kpi-sub">${esc(al.annaPaidSub || "—")}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Anna Falta Pagar</div><div class="kpi-val warn-txt">${fmt(t.planned.anna)}</div><div class="kpi-sub">${esc(al.annaPlanSub || "—")}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Casal Já Gastou</div><div class="kpi-val">${fmt(t.couplePaid)}</div><div class="kpi-sub">Anna ${fmt(t.paid.anna)} + João ${fmt(t.paid.joao)}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Total do Plano (Pago+Prev.)</div><div class="kpi-val">${fmt(t.coupleAll)}</div><div class="kpi-sub">Previsto restante: ${fmt(t.couplePlanned)}</div></div>
+            </div>
+          </div>`;
+      } else {
+        cardsEl.innerHTML = `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 style="margin:0;">Gastos por Pessoa</h2>
+              <span class="badge badge-joao">João + Anna</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-lbl">👤 João Já Pagou</div><div class="kpi-val ok-txt">${fmt(t.paid.joao)}</div><div class="kpi-sub">Previsto João: ${fmt(t.planned.joao)}</div></div>
+              <div class="kpi"><div class="kpi-lbl">💖 Anna Já Pagou</div><div class="kpi-val ok-txt">${fmt(t.paid.anna)}</div><div class="kpi-sub">Previsto Anna: ${fmt(t.planned.anna)}</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 style="margin:0;">Orçamento do Plano</h2>
+              <button type="button" class="mini-btn" id="quick-budget-btn">✏️ Meta</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-lbl">Meta / Orçamento</div><div class="kpi-val">${fmt(t.target)}</div><div class="kpi-sub">Total alocado: ${fmt(t.coupleAll)}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Saldo da Meta</div><div class="kpi-val ${t.remaining >= 0 ? "ok-txt" : "bad-txt"}">${fmt(t.remaining)}</div><div class="kpi-sub">Já pago: ${fmt(t.couplePaid)} • Prev.: ${fmt(t.couplePlanned)}</div></div>
+            </div>
+          </div>`;
+        const qb = document.getElementById("quick-budget-btn");
+        if (qb) qb.addEventListener("click", () => openPlanModal(pl));
+      }
 
       document.getElementById("planned-total-badge").textContent = fmt(t.couplePlanned);
       document.getElementById("paid-total-badge").textContent = fmt(t.couplePaid);
 
-      const activeItems = appState.expenses.filter((x) => !x.deleted);
+      // Popula sugestões de dia/etapa no datalist
+      const dayOpts = getPlanDays(pl.id).map((d) => d.day.split(" — ")[0].split(" (")[0]);
+      const baseOpts = pl.id === "pl-paraty"
+        ? ["03/01", "04/01", "05/01", "06/01", "07/01", "08/01", "Pré-viagem"]
+        : [...new Set([...dayOpts, "Pré-plano", "Geral"])];
+      document.getElementById("tx-day-opts").innerHTML = baseOpts.map((o) => `<option value="${esc(o)}">`).join("");
+      const txDayEl = document.getElementById("tx-day");
+      if (!txDayEl.value || !baseOpts.includes(txDayEl.value)) {
+        txDayEl.value = baseOpts[0] || "Geral";
+      }
+
+      updateFormMethods();
+
+      const activeItems = getPlanExpenses(pl.id);
       const plannedItems = activeItems.filter((x) => x.status === "planned");
       const paidItems = [...activeItems.filter((x) => x.status === "paid")].reverse();
 
       const deductSel = document.getElementById("tx-deduct");
-      deductSel.innerHTML = `<option value="">Não planejado (gasto extra / novo)</option>` +
-        plannedItems.map((p) => `<option value="${p.id}">Abater do previsto: ${p.title} (${fmt(p.amount)})</option>`).join("");
+      deductSel.innerHTML =
+        `<option value="__paid__">Já pago (gasto extra / novo)</option>` +
+        `<option value="__planned__">Previsto / A pagar depois (adicionar na fila)</option>` +
+        plannedItems.map((p) => `<option value="${esc(p.id)}">Pagar / abater previsto: ${esc(p.title)} (${fmt(p.amount)})</option>`).join("");
 
       const plannedEl = document.getElementById("planned-list");
       plannedEl.innerHTML = plannedItems.length === 0
-        ? `<p style="font-size:12px;color:var(--muted);margin:0;">Tudo quitado — nenhum previsto restante! 🎉</p>`
+        ? `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhum previsto pendente neste plano! 🎉</p>`
         : plannedItems.map((tx) => `
           <div class="tx-item">
             <div class="tx-main">
-              <div class="tx-title">${tx.title}</div>
-              ${tx.note ? `<div class="tx-note">${tx.note}</div>` : ""}
+              <div class="tx-title">${esc(tx.title)}</div>
+              ${tx.note ? `<div class="tx-note">${esc(tx.note)}</div>` : ""}
               <div class="tx-meta">
-                <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
-                <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
+                <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${esc(methodLabel(tx.method))}</span>
+                <span class="badge badge-neutral">${esc(tx.date)} • ${esc(tx.cat)}</span>
               </div>
             </div>
             <div class="tx-right">
               <div class="tx-amt warn-txt">${fmt(tx.amount)}</div>
               <div class="tx-actions">
-                <button type="button" class="mini-btn ok" data-pay="${tx.id}">✓ Pagar</button>
-                <button type="button" class="mini-btn" data-edit="${tx.id}">✏️</button>
-                <button type="button" class="mini-btn" data-del="${tx.id}">🗑️</button>
+                <button type="button" class="mini-btn ok" data-pay="${esc(tx.id)}">✓ Pagar</button>
+                <button type="button" class="mini-btn" data-edit="${esc(tx.id)}">✏️</button>
+                <button type="button" class="mini-btn" data-del="${esc(tx.id)}">🗑️</button>
               </div>
             </div>
           </div>
         `).join("");
 
       const paidEl = document.getElementById("paid-list");
-      paidEl.innerHTML = paidItems.map((tx) => `
-        <div class="tx-item">
-          <div class="tx-main">
-            <div class="tx-title">${tx.title}</div>
-            ${tx.note ? `<div class="tx-note">${tx.note}</div>` : ""}
-            <div class="tx-meta">
-              <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${methodLabel(tx.method)}</span>
-              <span class="badge badge-neutral">${tx.date} • ${tx.cat}</span>
-              ${tx.unplanned ? `<span class="badge badge-warn">Não planejado</span>` : ""}
-              ${tx.prePaid ? `<span class="badge badge-ok">Inicial</span>` : ""}
+      paidEl.innerHTML = paidItems.length === 0
+        ? `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhum gasto pago registrado ainda neste plano.</p>`
+        : paidItems.map((tx) => `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-title">${esc(tx.title)}</div>
+              ${tx.note ? `<div class="tx-note">${esc(tx.note)}</div>` : ""}
+              <div class="tx-meta">
+                <span class="badge ${tx.payer === "anna" ? "badge-anna" : "badge-joao"}">${esc(methodLabel(tx.method))}</span>
+                <span class="badge badge-neutral">${esc(tx.date)} • ${esc(tx.cat)}</span>
+                ${tx.unplanned ? `<span class="badge badge-warn">Extra</span>` : ""}
+                ${tx.prePaid ? `<span class="badge badge-ok">Inicial</span>` : ""}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amt ok-txt">${fmt(tx.amount)}</div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn" data-edit="${esc(tx.id)}">✏️</button>
+                <button type="button" class="mini-btn" data-del="${esc(tx.id)}">🗑️</button>
+              </div>
             </div>
           </div>
-          <div class="tx-right">
-            <div class="tx-amt ok-txt">${fmt(tx.amount)}</div>
-            <div class="tx-actions">
-              <button type="button" class="mini-btn" data-edit="${tx.id}">✏️</button>
-              <button type="button" class="mini-btn" data-del="${tx.id}">🗑️</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
+        `).join("");
 
       plannedEl.querySelectorAll("[data-pay]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const item = appState.expenses.find((x) => x.id === btn.dataset.pay);
+          const item = appItems.find((x) => x.id === btn.dataset.pay);
           if (!item) return;
           const raw = prompt(`Confirmar valor pago para "${item.title}" (R$):`, String(item.amount).replace(".", ","));
           if (raw === null) return;
@@ -1196,20 +1546,20 @@
           saveState(false, [{
             eventType: "TX_PAY",
             itemId: item.id,
-            summary: `Quitou previsto: ${item.title} (${fmt(oldVal)} → ${fmt(val)})`,
+            summary: `[${pl.title}] Quitou previsto: ${item.title} (${fmt(oldVal)} → ${fmt(val)})`,
             details: JSON.stringify({ metodo: methodLabel(item.method), antes: oldVal, pago: val })
           }]);
           showToast("Marcado como pago!");
         });
       });
 
-      document.querySelectorAll("[data-edit]").forEach((btn) => {
+      cardsEl.closest("section").querySelectorAll("[data-edit]").forEach((btn) => {
         btn.addEventListener("click", () => openEditModal(btn.dataset.edit));
       });
 
-      document.querySelectorAll("[data-del]").forEach((btn) => {
+      cardsEl.closest("section").querySelectorAll("[data-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const item = appState.expenses.find((x) => x.id === btn.dataset.del);
+          const item = appItems.find((x) => x.id === btn.dataset.del);
           if (!item) return;
           if (!confirm(`Apagar "${item.title}"?`)) return;
           item.deleted = true;
@@ -1217,84 +1567,215 @@
           saveState(false, [{
             eventType: "TX_DELETE",
             itemId: item.id,
-            summary: `Apagou lançamento: ${item.title} (${fmt(item.amount)})`,
-            details: JSON.stringify({ pagador: item.payer, conta: methodLabel(item.method), statusAnterior: item.status, data: item.date })
+            summary: `[${pl.title}] Apagou lançamento: ${item.title} (${fmt(item.amount)})`,
+            details: JSON.stringify({ pagador: item.payer, conta: methodLabel(item.method), data: item.date })
           }]);
           showToast("Lançamento apagado");
         });
       });
     }
 
-    function openEditModal(id) {
-      const item = appState.expenses.find((x) => x.id === id);
-      if (!item) return;
-      document.getElementById("ed-id").value = item.id;
-      document.getElementById("ed-title").value = item.title;
-      document.getElementById("ed-amount").value = String(item.amount).replace(".", ",");
-      document.getElementById("ed-day").value = item.date;
-      document.getElementById("ed-payer").value = item.payer;
-      document.getElementById("ed-method").value = item.method;
-      document.getElementById("ed-cat").value = item.cat;
-      document.getElementById("ed-unplanned").value = item.unplanned ? "true" : "false";
-      document.getElementById("ed-note").value = item.note || "";
-      document.getElementById("edit-modal").classList.add("open");
-    }
-
     function renderRoteiro() {
-      const el = document.getElementById("tab-roteiro");
-      el.innerHTML = OFFICIAL_ITINERARY.map((d) => {
-        const slides = d.photos.map((ph, i) => `
-          <div class="slide" data-src="${ph.src}" data-cap="${ph.cap}">
-            <img src="${ph.src}" alt="${ph.cap}" loading="lazy" />
-            <span class="slide-cap">${ph.cap}</span>
-            ${d.photos.length > 1 ? `<span class="photo-count">${i + 1}/${d.photos.length} • deslize</span>` : ""}
-          </div>
-        `).join("");
-        const steps = d.steps.map((s) => `<div class="timeline-row"><span class="time-chip">${s.t}</span>${s.txt}</div>`).join("");
+      const pl = activePlanObj();
+      if (!pl) return;
+      const days = getPlanDays(pl.id);
+      const wrap = document.getElementById("roteiro-days-wrap");
+
+      if (days.length === 0) {
+        wrap.innerHTML = `<div class="card"><p style="font-size:13px;color:var(--muted);margin:0;">Nenhuma etapa/dia cadastrada neste plano ainda. Clique em <strong>➕ Novo Dia / Etapa</strong> acima para começar!</p></div>`;
+        return;
+      }
+
+      wrap.innerHTML = days.map((d) => {
+        const photos = d.photos || [];
+        const carouselHtml = photos.length > 0 ? `
+          <div class="carousel">
+            ${photos.map((ph, i) => `
+              <div class="slide" data-src="${esc(ph.src)}" data-cap="${esc(ph.cap)}">
+                <img src="${esc(ph.src)}" alt="${esc(ph.cap)}" loading="lazy" />
+                <span class="slide-cap">${esc(ph.cap)}</span>
+                ${photos.length > 1 ? `<span class="photo-count">${i + 1}/${photos.length} • deslize</span>` : ""}
+              </div>
+            `).join("")}
+          </div>` : "";
+
+        const stepsHtml = (d.steps || []).length === 0
+          ? `<p style="font-size:12px;color:var(--muted);margin:4px 0;">Sem atividades neste dia. Clique em <strong>+ Atividade</strong>.</p>`
+          : (d.steps || []).map((s) => `
+            <div class="timeline-row">
+              <div class="step-left">
+                <button type="button" class="step-chk ${s.done ? "done" : ""}" data-toggle-step="${esc(d.id)}|${esc(s.id)}" title="Marcar como concluído">${s.done ? "✓" : ""}</button>
+                <div class="${s.done ? "step-done-txt" : ""}">
+                  ${s.t ? `<span class="time-chip">${esc(s.t)}</span>` : ""}${esc(s.txt)}
+                </div>
+              </div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn" data-edit-step="${esc(d.id)}|${esc(s.id)}">✏️</button>
+                <button type="button" class="mini-btn" data-del-step="${esc(d.id)}|${esc(s.id)}">✕</button>
+              </div>
+            </div>
+          `).join("");
+
+        const link = safeUrl(d.mapUrl);
         return `
           <article class="day-card">
-            <div class="carousel">${slides}</div>
+            ${carouselHtml}
             <div class="day-head">
-              <h2 style="margin:0;">${d.day}</h2>
-              <span class="badge ${d.badgeClass}">${d.badge}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <h2 style="margin:0;">${esc(d.day)}</h2>
+                ${d.badge ? `<span class="badge ${esc(d.badgeClass || "badge-neutral")}">${esc(d.badge)}</span>` : ""}
+              </div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn ok" data-add-step="${esc(d.id)}">+ Atividade</button>
+                <button type="button" class="mini-btn" data-edit-day="${esc(d.id)}">✏️</button>
+                <button type="button" class="mini-btn" data-del-day="${esc(d.id)}">🗑️</button>
+              </div>
             </div>
             <div class="day-body">
-              ${steps}
-              ${d.mapUrl ? `<a class="map-link" href="${d.mapUrl}" target="_blank" rel="noopener">${d.mapLabel} →</a>` : ""}
+              ${stepsHtml}
+              ${link ? `<a class="map-link" href="${esc(link)}" target="_blank" rel="noopener">${esc(d.mapLabel || "📍 Abrir link no Maps")} →</a>` : ""}
             </div>
           </article>
         `;
       }).join("");
-      attachLightbox(el);
+
+      wrap.querySelectorAll("[data-toggle-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [dayId, stepId] = btn.dataset.toggleStep.split("|");
+          const d = appItems.find((x) => x.id === dayId);
+          const s = d && (d.steps || []).find((st) => st.id === stepId);
+          if (!s) return;
+          s.done = !s.done;
+          d.updatedAt = Date.now();
+          saveState(false, [{ eventType: "DAY_STEP", itemId: d.id, summary: `[${pl.title}] ${s.done ? "Concluiu" : "Reabriu"}: ${s.txt.slice(0, 80)}` }]);
+        });
+      });
+
+      wrap.querySelectorAll("[data-add-step]").forEach((btn) => {
+        btn.addEventListener("click", () => openStepModal(btn.dataset.addStep, null));
+      });
+      wrap.querySelectorAll("[data-edit-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [dayId, stepId] = btn.dataset.editStep.split("|");
+          openStepModal(dayId, stepId);
+        });
+      });
+      wrap.querySelectorAll("[data-del-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [dayId, stepId] = btn.dataset.delStep.split("|");
+          const d = appItems.find((x) => x.id === dayId);
+          if (!d) return;
+          const target = (d.steps || []).find((s) => s.id === stepId);
+          if (!target || !confirm(`Remover "${target.txt}"?`)) return;
+          d.steps = (d.steps || []).filter((s) => s.id !== stepId);
+          d.updatedAt = Date.now();
+          saveState(false, [{ eventType: "DAY_STEP", itemId: d.id, summary: `[${pl.title}] Removeu atividade: ${target.txt.slice(0, 80)}` }]);
+        });
+      });
+
+      wrap.querySelectorAll("[data-edit-day]").forEach((btn) => {
+        btn.addEventListener("click", () => openDayModal(btn.dataset.editDay));
+      });
+      wrap.querySelectorAll("[data-del-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = appItems.find((x) => x.id === btn.dataset.delDay);
+          if (!d || !confirm(`Excluir "${d.day}" e suas atividades?`)) return;
+          d.deleted = true;
+          d.updatedAt = Date.now();
+          saveState(false, [{ eventType: "DAY_EDIT", itemId: d.id, summary: `[${pl.title}] Excluiu etapa: ${d.day}` }]);
+          showToast("Etapa removida");
+        });
+      });
+
+      attachLightbox(wrap);
     }
 
-    function renderGaleria() {
-      const el = document.getElementById("tab-galeria");
-      const gallery = GALLERY_DATA;
-      el.innerHTML = `<div class="grid-2">` + gallery.map((g) => `
-        <article class="day-card">
-          <div class="carousel">
-            ${g.photos.map((ph, i) => `
-              <div class="slide" data-src="${ph.src}" data-cap="${ph.cap}">
-                <img src="${ph.src}" alt="${ph.cap}" loading="lazy" />
-                <span class="slide-cap">${ph.cap}</span>
-                ${g.photos.length > 1 ? `<span class="photo-count">${i + 1}/${g.photos.length}</span>` : ""}
+    function renderExtras() {
+      const pl = activePlanObj();
+      if (!pl) return;
+      document.getElementById("plan-notes-input").value = pl.notes || "";
+
+      const chks = getPlanChecklists(pl.id);
+      const listEl = document.getElementById("checklist-list");
+      listEl.innerHTML = chks.length === 0
+        ? `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhum item no checklist deste plano ainda.</p>`
+        : chks.map((c) => {
+          const url = safeUrl(c.url);
+          return `
+            <div class="timeline-row">
+              <div class="step-left">
+                <button type="button" class="step-chk ${c.done ? "done" : ""}" data-chk-toggle="${esc(c.id)}">${c.done ? "✓" : ""}</button>
+                <div class="${c.done ? "step-done-txt" : ""}">
+                  ${esc(c.text)}
+                  ${url ? `<div><a class="map-link" style="margin-top:2px;" href="${esc(url)}" target="_blank" rel="noopener">🔗 Abrir link →</a></div>` : ""}
+                </div>
               </div>
-            `).join("")}
-          </div>
-          <div class="day-head"><h3 style="margin:0;">${g.title}</h3></div>
-        </article>
-      `).join("") + `</div>
-      <div class="card">
-        <h2>Tábua de Marés Oficial (03–08/01/2027)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Dia</th><th>Maré Alta</th><th>Maré Baixa</th><th>Observação</th></tr></thead>
-            <tbody>${TIDES.map((t) => `<tr><td><strong>${t.day}</strong></td><td>${t.high}</td><td>${t.low}</td><td>${t.tip}</td></tr>`).join("")}</tbody>
-          </table>
-        </div>
-      </div>`;
-      attachLightbox(el);
+              <button type="button" class="mini-btn" data-chk-del="${esc(c.id)}">🗑️</button>
+            </div>
+          `;
+        }).join("");
+
+      listEl.querySelectorAll("[data-chk-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appItems.find((x) => x.id === btn.dataset.chkToggle);
+          if (!item) return;
+          item.done = !item.done;
+          item.updatedAt = Date.now();
+          saveState(false, [{ eventType: "CHK_TOGGLE", itemId: item.id, summary: `[${pl.title}] ${item.done ? "Concluiu" : "Reabriu"} checklist: ${item.text.slice(0, 70)}` }]);
+        });
+      });
+
+      listEl.querySelectorAll("[data-chk-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appItems.find((x) => x.id === btn.dataset.chkDel);
+          if (!item) return;
+          item.deleted = true;
+          item.updatedAt = Date.now();
+          saveState(false, [{ eventType: "CHK_DEL", itemId: item.id, summary: `[${pl.title}] Removeu checklist: ${item.text.slice(0, 70)}` }]);
+        });
+      });
+
+      const mediaEl = document.getElementById("plan-extras-media");
+      if (pl.hasGallery || pl.hasTides) {
+        const galleryHtml = pl.hasGallery && GALLERY_DATA.length ? `<div class="grid-2">` + GALLERY_DATA.map((g) => `
+          <article class="day-card">
+            <div class="carousel">
+              ${g.photos.map((ph, i) => `
+                <div class="slide" data-src="${esc(ph.src)}" data-cap="${esc(ph.cap)}">
+                  <img src="${esc(ph.src)}" alt="${esc(ph.cap)}" loading="lazy" />
+                  <span class="slide-cap">${esc(ph.cap)}</span>
+                  ${g.photos.length > 1 ? `<span class="photo-count">${i + 1}/${g.photos.length}</span>` : ""}
+                </div>
+              `).join("")}
+            </div>
+            <div class="day-head"><h3 style="margin:0;">${esc(g.title)}</h3></div>
+          </article>
+        `).join("") + `</div>` : "";
+
+        const tidesHtml = pl.hasTides && TIDES.length ? `
+          <div class="card">
+            <h2>Tábua de Marés Oficial (03–08/01/2027)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Dia</th><th>Maré Alta</th><th>Maré Baixa</th><th>Observação</th></tr></thead>
+                <tbody>${TIDES.map((t) => `<tr><td><strong>${esc(t.day)}</strong></td><td>${esc(t.high)}</td><td>${esc(t.low)}</td><td>${esc(t.tip)}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>` : "";
+
+        mediaEl.innerHTML = galleryHtml + tidesHtml;
+        attachLightbox(mediaEl);
+      } else {
+        mediaEl.innerHTML = "";
+      }
+    }
+
+    function renderAll() {
+      renderPlanTabs();
+      renderPlanBanner();
+      renderExpenses();
+      renderRoteiro();
+      renderExtras();
     }
 
     function attachLightbox(scope) {
@@ -1308,32 +1789,93 @@
       });
     }
 
-    function fmtBrDateTime(iso) {
-      if (!iso) return "—";
-      try {
-        return new Intl.DateTimeFormat("pt-BR", {
-          timeZone: "America/Sao_Paulo",
-          day: "2-digit", month: "2-digit",
-          hour: "2-digit", minute: "2-digit", second: "2-digit"
-        }).format(new Date(iso));
-      } catch (e) { return iso; }
+    function openPlanModal(planObj) {
+      const isEdit = Boolean(planObj);
+      document.getElementById("plan-modal-title").textContent = isEdit ? `Editar Plano (${planObj.title})` : "➕ Criar Novo Plano";
+      document.getElementById("pm-id").value = isEdit ? planObj.id : "";
+      document.getElementById("pm-emoji").value = isEdit ? (planObj.emoji || "📌") : "✈️";
+      document.getElementById("pm-title").value = isEdit ? planObj.title : "";
+      document.getElementById("pm-dates").value = isEdit ? (planObj.dates || "") : "";
+      document.getElementById("pm-sub").value = isEdit ? (planObj.subtitle || "") : "";
+      document.getElementById("pm-budget").value = isEdit ? String(planObj.budgetTarget || 0).replace(".", ",") : "0";
+      document.getElementById("pm-budget-wrap").style.display = (isEdit && planObj.budgetMode === "paraty_accounts") ? "none" : "block";
+      document.getElementById("pm-delete-btn").style.display = (isEdit && getPlans().length > 1) ? "inline-block" : "none";
+      document.getElementById("plan-modal").classList.add("open");
     }
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    function openDayModal(dayId) {
+      const pl = activePlanObj();
+      if (!pl) return;
+      const existing = dayId ? appItems.find((x) => x.id === dayId) : null;
+      const nextOrder = getPlanDays(pl.id).length + 1;
+      document.getElementById("day-modal-title").textContent = existing ? "Editar Dia / Etapa" : "➕ Novo Dia / Etapa";
+      document.getElementById("dm-id").value = existing ? existing.id : "";
+      document.getElementById("dm-day").value = existing ? existing.day : "";
+      document.getElementById("dm-badge").value = existing ? (existing.badge || "") : "";
+      document.getElementById("dm-color").value = existing ? (existing.badgeClass || "badge-neutral") : "badge-neutral";
+      document.getElementById("dm-order").value = existing ? (existing.sortOrder || 1) : nextOrder;
+      document.getElementById("dm-map-label").value = existing ? (existing.mapLabel || "") : "";
+      document.getElementById("dm-map-url").value = existing ? (existing.mapUrl || "") : "";
+      document.getElementById("day-modal").classList.add("open");
+    }
+
+    function openStepModal(dayId, stepId) {
+      const d = appItems.find((x) => x.id === dayId);
+      if (!d) return;
+      const st = stepId ? (d.steps || []).find((s) => s.id === stepId) : null;
+      document.getElementById("step-modal-title").textContent = st ? "Editar Atividade" : `➕ Atividade em ${d.day}`;
+      document.getElementById("sm-day-id").value = dayId;
+      document.getElementById("sm-step-id").value = st ? st.id : "";
+      document.getElementById("sm-time").value = st ? (st.t || "") : "";
+      document.getElementById("sm-text").value = st ? (st.txt || "") : "";
+      document.getElementById("step-modal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const item = appItems.find((x) => x.id === id);
+      const pl = activePlanObj();
+      if (!item || !pl) return;
+      document.getElementById("ed-id").value = item.id;
+      document.getElementById("ed-title").value = item.title;
+      document.getElementById("ed-amount").value = String(item.amount).replace(".", ",");
+      document.getElementById("ed-day").value = item.date;
+      document.getElementById("ed-payer").value = item.payer;
+      populateMethodSelect(document.getElementById("ed-method"), item.payer, pl);
+      if (![...document.getElementById("ed-method").options].some((o) => o.value === item.method)) {
+        const opt = document.createElement("option");
+        opt.value = item.method;
+        opt.textContent = methodLabel(item.method);
+        document.getElementById("ed-method").appendChild(opt);
+      }
+      document.getElementById("ed-method").value = item.method;
+      document.getElementById("ed-cat").value = item.cat;
+      document.getElementById("ed-status").value = item.status || "paid";
+      document.getElementById("ed-unplanned").value = item.unplanned ? "true" : "false";
+      document.getElementById("ed-note").value = item.note || "";
+      document.getElementById("edit-modal").classList.add("open");
     }
 
     function eventBadge(evType) {
       const map = {
         TX_CREATE: ["Registrou", "badge-ok"],
         TX_PAY: ["Pagou previsto", "badge-ok"],
-        TX_EDIT: ["Editou", "badge-warn"],
-        TX_DELETE: ["Apagou", "badge-bad"],
+        TX_EDIT: ["Editou gasto", "badge-warn"],
+        TX_DELETE: ["Apagou gasto", "badge-bad"],
+        PLAN_CREATE: ["Criou plano", "badge-ok"],
+        PLAN_EDIT: ["Editou plano", "badge-warn"],
+        PLAN_DELETE: ["Excluiu plano", "badge-bad"],
+        PLAN_NOTES: ["Atualizou notas", "badge-neutral"],
+        DAY_CREATE: ["Nova etapa", "badge-ok"],
+        DAY_EDIT: ["Editou etapa", "badge-warn"],
+        DAY_STEP: ["Roteiro", "badge-joao"],
+        CHK_ADD: ["Checklist +", "badge-ok"],
+        CHK_TOGGLE: ["Checklist ✓", "badge-ok"],
+        CHK_DEL: ["Checklist -", "badge-bad"],
         NAV_TAB: ["Abriu aba", "badge-neutral"],
+        NAV_PLAN: ["Trocou plano", "badge-anna"],
         APP_UNLOCK: ["Entrou no app", "badge-joao"],
         APP_RESUME: ["Voltou ao app", "badge-neutral"],
         STATE_INIT: ["Carga inicial", "badge-ok"],
-        PROFILE_SET: ["Identificou aparelho", "badge-anna"],
         OPEN_LIGHTBOX: ["Viu foto", "badge-neutral"],
         OPEN_SYNC_MODAL: ["Abriu Tempo Real", "badge-neutral"],
         COPY_SUMMARY: ["Copiou resumo", "badge-neutral"],
@@ -1373,7 +1915,7 @@
                 </div>
                 <div class="tx-meta">
                   ${statusBadge}
-                  <span class="badge badge-neutral">Aba: ${esc(tabLabel(s.last_tab))}</span>
+                  <span class="badge badge-neutral">Aba: ${esc(s.last_tab || "—")}</span>
                 </div>
                 <div class="tx-note">
                   📍 ${esc(loc)} • IP: ${esc(s.ip || "—")} ${s.isp ? `• ${esc(s.isp)}` : ""} • ${s.hits || 1} sinais (desde ${fmtBrDateTime(s.first_seen_at)})
@@ -1384,9 +1926,9 @@
         }).join("");
       }
 
-      const txTypes = new Set(["TX_CREATE", "TX_PAY", "TX_EDIT", "TX_DELETE", "IMPORT_JSON", "RESET_DATA", "STATE_INIT"]);
-      const navTypes = new Set(["NAV_TAB", "OPEN_LIGHTBOX", "OPEN_SYNC_MODAL", "COPY_SUMMARY", "EXPORT_JSON"]);
-      const authTypes = new Set(["APP_UNLOCK", "APP_RESUME", "PROFILE_SET", "AUTH_FAIL", "RATE_LIMIT"]);
+      const txTypes = new Set(["TX_CREATE", "TX_PAY", "TX_EDIT", "TX_DELETE", "PLAN_CREATE", "PLAN_EDIT", "PLAN_DELETE", "PLAN_NOTES", "DAY_CREATE", "DAY_EDIT", "DAY_STEP", "CHK_ADD", "CHK_TOGGLE", "CHK_DEL", "IMPORT_JSON", "RESET_DATA", "STATE_INIT"]);
+      const navTypes = new Set(["NAV_TAB", "NAV_PLAN", "OPEN_LIGHTBOX", "OPEN_SYNC_MODAL", "COPY_SUMMARY", "EXPORT_JSON"]);
+      const authTypes = new Set(["APP_UNLOCK", "APP_RESUME", "AUTH_FAIL", "RATE_LIMIT"]);
       const filtered = (logsData.logs || []).filter((l) => {
         if (logFilter === "tx") return txTypes.has(l.event_type);
         if (logFilter === "nav") return navTypes.has(l.event_type);
@@ -1460,99 +2002,76 @@
     }
 
     function buildSummaryText() {
-      const t = computeTotals();
-      const active = appState.expenses.filter((x) => !x.deleted);
-      const paidList = active.filter((x) => x.status === "paid");
-      const planList = active.filter((x) => x.status === "planned");
+      const pl = activePlanObj();
+      if (!pl) return "";
+      const t = computePlanTotals(pl);
+      const exps = getPlanExpenses(pl.id);
+      const paidList = exps.filter((x) => x.status === "paid");
+      const planList = exps.filter((x) => x.status === "planned");
+      const days = getPlanDays(pl.id);
       const lines = [
-        `🌴 *Paraty 2027 — Resumo Financeiro*`,
-        `• *João livre agora:* ${fmt(t.totalJoaoNow)} (CC ${fmt(t.ccNow)} | Porquinho ${fmt(t.porqNow)} | Flash ${fmt(t.flashNow)})`,
-        `• *Anna:* ${fmt(t.paid.anna)} pagos | ${fmt(t.planned.anna)} a pagar`,
-        `• *Casal:* ${fmt(t.couplePaid)} já gastos + ${fmt(t.couplePlanned)} previstos = *${fmt(t.coupleAll)}*`,
-        `• *Sobra proj. João:* ${fmt(t.projJoaoEnd)}`,
-        "",
-        "*Já gastos:*"
+        `${pl.emoji || "📌"} *${pl.title}${pl.dates ? " (" + pl.dates + ")" : ""}*`
       ];
-      paidList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)})${x.unplanned ? " [Extra]" : ""}: ${fmt(x.amount)}`));
-      lines.push("", "*Previstos restantes:*");
+      if (t.mode === "paraty_accounts") {
+        lines.push(
+          `• *João livre agora:* ${fmt(t.totalJoaoNow)} (CC ${fmt(t.ccNow)} | Porquinho ${fmt(t.porqNow)} | Flash ${fmt(t.flashNow)})`,
+          `• *Sobra proj. João:* ${fmt(t.projJoaoEnd)}`
+        );
+      } else {
+        lines.push(
+          `• *Meta/Orçamento:* ${fmt(t.target)} | *Saldo meta:* ${fmt(t.remaining)}`,
+          `• *Já pago:* ${fmt(t.couplePaid)} (João ${fmt(t.paid.joao)} | Anna ${fmt(t.paid.anna)})`,
+          `• *Previsto restante:* ${fmt(t.couplePlanned)}`
+        );
+      }
+      lines.push("", "*Gastos realizados:*");
+      if (paidList.length === 0) lines.push("- Nenhum até agora");
+      paidList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
+      lines.push("", "*Previstos:*");
+      if (planList.length === 0) lines.push("- Nenhum");
       planList.forEach((x) => lines.push(`- [${x.date}] ${x.title} (${methodLabel(x.method)}): ${fmt(x.amount)}`));
+      if (days.length > 0) {
+        lines.push("", "*Roteiro / Etapas:*");
+        days.forEach((d) => {
+          lines.push(`• *${d.day}*`);
+          (d.steps || []).forEach((s) => lines.push(`  ${s.done ? "✅" : "⬜"} ${s.t ? s.t + " " : ""}${s.txt}`));
+        });
+      }
       return lines.join("\n");
     }
 
     function hydratePrivateUI(baseData) {
-      document.title = "Paraty 2027 — Roteiro & Gastos";
-      document.getElementById("hdr-sub").textContent = baseData.headerSub || "João & Anna • 03 a 08/01/2027";
-      document.getElementById("hdr-title").textContent = "Paraty 2027 — Roteiro & Gastos";
+      document.title = baseData.headerTitle || "Nossos Planos — João & Anna";
+      document.getElementById("hdr-sub").textContent = baseData.headerSub || "Viagens, Roteiros & Metas do Casal";
+      document.getElementById("hdr-title").textContent = baseData.headerTitle || "Nossos Planos — João & Anna";
       document.getElementById("pick-payer-joao").textContent = "👤 João";
       document.getElementById("pick-payer-anna").textContent = "💖 Anna";
-      document.getElementById("lbl-caixa-joao").textContent = "Caixa do João";
-      document.getElementById("lbl-badge-joao").textContent = "Comida, Passeios & Gasolina";
-      document.getElementById("lbl-cc-name").textContent = "CC Inter (Livre)";
-      document.getElementById("lbl-cc-sub").textContent = "Pós-sinais R$ 78 + R$ 140";
-      document.getElementById("lbl-porq-name").textContent = "Porquinho Paraty";
-      document.getElementById("lbl-porq-sub").textContent = "Resgate a partir de 04/01";
-      document.getElementById("lbl-flash-name").textContent = "Flash Benefícios";
-      document.getElementById("lbl-anna-box").textContent = "Anna & Total do Casal";
-      document.getElementById("lbl-badge-anna").textContent = "Anna = Pousada (1/2 + 2/2)";
-      document.getElementById("lbl-anna-paid-name").textContent = "Anna Já Pagou";
-      document.getElementById("lbl-anna-paid-sub").textContent = "Inclui Pousada 1/2";
-      document.getElementById("lbl-anna-plan-name").textContent = "Anna Falta Pagar";
-      document.getElementById("lbl-anna-plan-sub").textContent = "Pousada 2/2 check-in 03/01";
-
-      document.getElementById("tx-day").innerHTML = `
-        <option value="03/01">03/01 (Dom)</option><option value="04/01">04/01 (Seg)</option>
-        <option value="05/01">05/01 (Ter)</option><option value="06/01">06/01 (Qua)</option>
-        <option value="07/01">07/01 (Qui)</option><option value="08/01">08/01 (Sex)</option>
-        <option value="31/12">Pré-viagem</option>`;
-      document.getElementById("ed-day").innerHTML = `
-        <option value="03/01">03/01 (Dom)</option><option value="04/01">04/01 (Seg)</option>
-        <option value="05/01">05/01 (Ter)</option><option value="06/01">06/01 (Qua)</option>
-        <option value="07/01">07/01 (Qui)</option><option value="08/01">08/01 (Sex)</option>
-        <option value="03–08/01">03–08/01</option><option value="13/11">13/11</option><option value="31/12">31/12</option>`;
       document.getElementById("ed-payer").innerHTML = `<option value="joao">João</option><option value="anna">Anna</option>`;
-      document.getElementById("ed-method").innerHTML = `
-        <option value="cc">João • CC Inter / Pix</option><option value="porquinho">João • Porquinho Paraty</option>
-        <option value="flash">João • Flash</option><option value="joao_outro">João • Dinheiro / Outro</option>
-        <option value="anna">Anna • Cartão / Pix</option><option value="anna_dinheiro">Anna • Dinheiro / Outro</option>`;
-      document.getElementById("tx-cat").querySelector('option[value="Hospedagem"]')?.setAttribute("value", "Pousada");
-      const txPousada = document.getElementById("tx-cat").querySelector('option[value="Pousada"]');
-      if (txPousada) txPousada.textContent = "Pousada";
-      const edPousada = document.getElementById("ed-cat").querySelector('option[value="Pousada"]');
-      if (edPousada) edPousada.textContent = "Pousada";
     }
-
-    let sessionAutoPin = "";
 
     async function unlockWithPass(pass) {
       const { key, data: baseData, actor } = await decryptLedger(pass);
       sessionAesKey = key;
-      OFFICIAL_ITINERARY = baseData.itinerary || [];
       TIDES = baseData.tides || [];
       GALLERY_DATA = baseData.gallery || [];
       sessionAutoPin = baseData.apiPin || "";
-      localStorage.setItem("paraty_couple_pass", pass);
+      localStorage.setItem("planos_couple_pass", pass);
+      localStorage.removeItem("paraty_couple_pass");
+      localStorage.removeItem("paraty_worker_url");
       if (actor === "joao" || actor === "anna") setActor(actor);
-      if (baseData.apiPin && !localStorage.getItem("paraty_worker_pin_custom")) {
-        localStorage.setItem("paraty_worker_pin", baseData.apiPin);
+      if (baseData.apiPin && !localStorage.getItem("planos_worker_pin_custom")) {
+        localStorage.setItem("planos_worker_pin", baseData.apiPin);
       }
 
       let loaded = null;
       try {
-        const saved = JSON.parse(localStorage.getItem("paraty_trip_ledger_v4") || "null");
-        if (saved && Array.isArray(saved.expenses) && saved.balances) loaded = saved;
+        const saved = JSON.parse(localStorage.getItem("planos_state_v1") || "null");
+        if (saved && Array.isArray(saved.items) && saved.items.length > 0) loaded = saved.items;
       } catch (e) {}
 
-      if (!loaded) {
-        const nowTs = Date.now();
-        appState = {
-          balances: baseData.balances,
-          expenses: baseData.expenses.map((x, idx) => ({ ...x, updatedAt: nowTs + idx, unplanned: false, deleted: false, note: "" })),
-          updatedAt: null
-        };
-      } else {
-        appState = loaded;
-      }
-      localStorage.setItem("paraty_trip_ledger_v4", JSON.stringify(appState));
+      appItems = mergeItemLists(baseData.seedItems || [], loaded || []);
+      activePlanId = localStorage.getItem("planos_active_plan") || (getPlans()[0]?.id || "");
+      persistLocalAndRender();
 
       hydratePrivateUI(baseData);
       document.getElementById("lock-screen").style.display = "none";
@@ -1561,17 +2080,15 @@
 
       syncActorUI();
       if (actor === "joao" || actor === "anna") formPayer = actor;
-      updateFormMethods();
-      renderExpenses();
-      renderRoteiro();
-      renderGaleria();
+      renderAll();
+
       await pullCloud(true, true);
-      logEvent("APP_UNLOCK", `Entrou como ${actorName(actor)} na aba ${tabLabel(activeTab)}`, { plataforma: getDevicePlatform() });
+      logEvent("APP_UNLOCK", `Entrou como ${actorName(actor)} (${tabLabel(activeTab)})`, { plataforma: getDevicePlatform() });
       clearInterval(syncTimer);
       syncTimer = setInterval(() => pullCloud(true), 4000);
     }
 
-    // Eventos
+    // Eventos globais
     document.getElementById("unlock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pass = document.getElementById("pin-input").value.trim();
@@ -1581,26 +2098,30 @@
     });
 
     document.getElementById("lock-btn").addEventListener("click", () => {
+      localStorage.removeItem("planos_couple_pass");
       localStorage.removeItem("paraty_couple_pass");
-      localStorage.removeItem("paraty_device_actor");
-      if (!localStorage.getItem("paraty_worker_pin_custom")) localStorage.removeItem("paraty_worker_pin");
+      localStorage.removeItem("planos_device_actor");
+      if (!localStorage.getItem("planos_worker_pin_custom")) localStorage.removeItem("planos_worker_pin");
       location.reload();
     });
 
     document.getElementById("pick-payer-joao").addEventListener("click", () => { formPayer = "joao"; updateFormMethods(); });
     document.getElementById("pick-payer-anna").addEventListener("click", () => { formPayer = "anna"; updateFormMethods(); });
+    document.getElementById("ed-payer").addEventListener("change", (e) => {
+      populateMethodSelect(document.getElementById("ed-method"), e.target.value, activePlanObj());
+    });
 
-    document.querySelectorAll(".tab").forEach((btn) => {
+    document.querySelectorAll("#sub-tabs .tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         const prevTab = activeTab;
         activeTab = btn.dataset.tab;
-        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#sub-tabs .tab").forEach((b) => b.classList.toggle("active", b === btn));
         document.getElementById("tab-gastos").style.display = activeTab === "gastos" ? "block" : "none";
         document.getElementById("tab-roteiro").style.display = activeTab === "roteiro" ? "block" : "none";
-        document.getElementById("tab-galeria").style.display = activeTab === "galeria" ? "block" : "none";
+        document.getElementById("tab-extras").style.display = activeTab === "extras" ? "block" : "none";
         document.getElementById("tab-logs").style.display = activeTab === "logs" ? "block" : "none";
         if (prevTab !== activeTab) {
-          logEvent("NAV_TAB", `Acessou aba: ${tabLabel(activeTab)}`, { de: tabLabel(prevTab), para: tabLabel(activeTab) });
+          logEvent("NAV_TAB", `Acessou: ${tabLabel(activeTab)}`, { de: tabLabel(prevTab), para: tabLabel(activeTab) });
         }
         if (activeTab === "logs") loadLogsTab(true);
       });
@@ -1615,8 +2136,192 @@
       });
     });
 
+    document.getElementById("edit-plan-btn").addEventListener("click", () => openPlanModal(activePlanObj()));
+    document.getElementById("close-plan-modal-btn").addEventListener("click", () => document.getElementById("plan-modal").classList.remove("open"));
+    document.getElementById("plan-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("pm-id").value;
+      const emoji = document.getElementById("pm-emoji").value.trim() || "📌";
+      const dates = document.getElementById("pm-dates").value.trim();
+      const title = document.getElementById("pm-title").value.trim();
+      const sub = document.getElementById("pm-sub").value.trim();
+      const rawBudget = document.getElementById("pm-budget").value.trim().replace(/\./g, "").replace(",", ".");
+      const budgetTarget = Math.max(0, parseFloat(rawBudget) || 0);
+      if (!title) { showToast("Informe o nome do plano"); return; }
+
+      const now = Date.now();
+      if (id) {
+        const pl = appItems.find((x) => x.id === id);
+        if (!pl) return;
+        pl.emoji = emoji;
+        pl.title = title;
+        pl.dates = dates;
+        pl.subtitle = sub;
+        if (pl.budgetMode !== "paraty_accounts") pl.budgetTarget = budgetTarget;
+        pl.updatedAt = now;
+        document.getElementById("plan-modal").classList.remove("open");
+        saveState(false, [{ eventType: "PLAN_EDIT", itemId: pl.id, summary: `Editou plano: ${emoji} ${title}` }]);
+        showToast("Plano atualizado!");
+      } else {
+        const newId = "pl-" + now + "-" + Math.random().toString(36).slice(2, 5);
+        const sortOrder = getPlans().length + 1;
+        appItems.push({
+          id: newId,
+          kind: "plan",
+          sortOrder,
+          emoji,
+          title,
+          dates: dates || "A definir",
+          subtitle: sub || "Planejamento conjunto",
+          budgetMode: "plan_budget",
+          budgetTarget,
+          balances: null,
+          hasTides: false,
+          hasGallery: false,
+          notes: "",
+          deleted: false,
+          updatedAt: now
+        });
+        activePlanId = newId;
+        localStorage.setItem("planos_active_plan", activePlanId);
+        document.getElementById("plan-modal").classList.remove("open");
+        saveState(false, [{ eventType: "PLAN_CREATE", itemId: newId, summary: `Criou novo plano: ${emoji} ${title}` }]);
+        showToast("Novo plano criado!");
+      }
+    });
+
+    document.getElementById("pm-delete-btn").addEventListener("click", () => {
+      const id = document.getElementById("pm-id").value;
+      const pl = appItems.find((x) => x.id === id);
+      if (!pl || getPlans().length <= 1) return;
+      if (!confirm(`Excluir o plano "${pl.title}" e todos os itens dele?`)) return;
+      const now = Date.now();
+      appItems.forEach((it) => {
+        if (it.id === id || it.planId === id) {
+          it.deleted = true;
+          it.updatedAt = now;
+        }
+      });
+      activePlanId = getPlans()[0]?.id || "";
+      document.getElementById("plan-modal").classList.remove("open");
+      saveState(false, [{ eventType: "PLAN_DELETE", itemId: id, summary: `Excluiu plano: ${pl.emoji || ""} ${pl.title}` }]);
+      showToast("Plano excluído");
+    });
+
+    document.getElementById("add-day-btn").addEventListener("click", () => openDayModal(null));
+    document.getElementById("close-day-modal-btn").addEventListener("click", () => document.getElementById("day-modal").classList.remove("open"));
+    document.getElementById("day-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pl = activePlanObj();
+      if (!pl) return;
+      const id = document.getElementById("dm-id").value;
+      const day = document.getElementById("dm-day").value.trim();
+      const badge = document.getElementById("dm-badge").value.trim();
+      const badgeClass = document.getElementById("dm-color").value;
+      const sortOrder = parseInt(document.getElementById("dm-order").value, 10) || 1;
+      const mapLabel = document.getElementById("dm-map-label").value.trim();
+      const mapUrl = document.getElementById("dm-map-url").value.trim();
+      if (!day) { showToast("Informe o título do dia/etapa"); return; }
+
+      const now = Date.now();
+      if (id) {
+        const d = appItems.find((x) => x.id === id);
+        if (!d) return;
+        d.day = day;
+        d.badge = badge;
+        d.badgeClass = badgeClass;
+        d.sortOrder = sortOrder;
+        d.mapLabel = mapLabel;
+        d.mapUrl = mapUrl;
+        d.updatedAt = now;
+        document.getElementById("day-modal").classList.remove("open");
+        saveState(false, [{ eventType: "DAY_EDIT", itemId: d.id, summary: `[${pl.title}] Editou etapa: ${day}` }]);
+        showToast("Etapa atualizada!");
+      } else {
+        const newId = "dy-" + now + "-" + Math.random().toString(36).slice(2, 5);
+        appItems.push({
+          id: newId,
+          kind: "day",
+          planId: pl.id,
+          sortOrder,
+          day,
+          badge,
+          badgeClass,
+          mapLabel,
+          mapUrl,
+          photos: [],
+          steps: [],
+          deleted: false,
+          updatedAt: now
+        });
+        document.getElementById("day-modal").classList.remove("open");
+        saveState(false, [{ eventType: "DAY_CREATE", itemId: newId, summary: `[${pl.title}] Adicionou etapa: ${day}` }]);
+        showToast("Etapa adicionada!");
+      }
+    });
+
+    document.getElementById("close-step-modal-btn").addEventListener("click", () => document.getElementById("step-modal").classList.remove("open"));
+    document.getElementById("step-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pl = activePlanObj();
+      const dayId = document.getElementById("sm-day-id").value;
+      const stepId = document.getElementById("sm-step-id").value;
+      const t = document.getElementById("sm-time").value.trim();
+      const txt = document.getElementById("sm-text").value.trim();
+      const d = appItems.find((x) => x.id === dayId);
+      if (!d || !txt || !pl) return;
+      d.steps = d.steps || [];
+      if (stepId) {
+        const s = d.steps.find((st) => st.id === stepId);
+        if (s) { s.t = t; s.txt = txt; }
+      } else {
+        d.steps.push({ id: "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), t, txt, done: false });
+      }
+      d.updatedAt = Date.now();
+      document.getElementById("step-modal").classList.remove("open");
+      saveState(false, [{ eventType: "DAY_STEP", itemId: d.id, summary: `[${pl.title}] ${stepId ? "Editou" : "Adicionou"} atividade em ${d.day}: ${txt.slice(0, 60)}` }]);
+      showToast("Atividade salva!");
+    });
+
+    document.getElementById("save-plan-notes-btn").addEventListener("click", () => {
+      const pl = activePlanObj();
+      if (!pl) return;
+      pl.notes = document.getElementById("plan-notes-input").value.trim();
+      pl.updatedAt = Date.now();
+      saveState(false, [{ eventType: "PLAN_NOTES", itemId: pl.id, summary: `[${pl.title}] Atualizou notas do plano` }]);
+      showToast("Notas salvas!");
+    });
+
+    document.getElementById("chk-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pl = activePlanObj();
+      if (!pl) return;
+      const text = document.getElementById("chk-text").value.trim();
+      const url = document.getElementById("chk-url").value.trim();
+      if (!text) return;
+      const now = Date.now();
+      const newId = "ck-" + now + "-" + Math.random().toString(36).slice(2, 5);
+      appItems.push({
+        id: newId,
+        kind: "checklist",
+        planId: pl.id,
+        sortOrder: getPlanChecklists(pl.id).length + 1,
+        text,
+        url,
+        done: false,
+        deleted: false,
+        updatedAt: now
+      });
+      document.getElementById("chk-text").value = "";
+      document.getElementById("chk-url").value = "";
+      saveState(false, [{ eventType: "CHK_ADD", itemId: newId, summary: `[${pl.title}] Adicionou checklist: ${text.slice(0, 70)}` }]);
+      showToast("Item adicionado!");
+    });
+
     document.getElementById("tx-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const pl = activePlanObj();
+      if (!pl) return;
       const title = document.getElementById("tx-title").value.trim();
       const rawAmt = document.getElementById("tx-amount").value.trim().replace(/\./g, "").replace(",", ".");
       const amount = parseFloat(rawAmt);
@@ -1627,15 +2332,22 @@
       const method = document.getElementById("tx-method").value;
       const payer = formPayer;
       const cat = document.getElementById("tx-cat").value;
-      const date = document.getElementById("tx-day").value;
+      const date = document.getElementById("tx-day").value.trim() || "Geral";
       const note = document.getElementById("tx-note").value.trim();
-      const deductId = document.getElementById("tx-deduct").value;
+      const modeVal = document.getElementById("tx-deduct").value;
       const now = Date.now();
+
+      let status = "paid";
+      let unplanned = true;
       let deductedTitle = "";
 
-      if (deductId) {
-        const target = appState.expenses.find((x) => x.id === deductId);
-        if (target && target.status === "planned" && !target.deleted) {
+      if (modeVal === "__planned__") {
+        status = "planned";
+        unplanned = false;
+      } else if (modeVal !== "__paid__") {
+        unplanned = false;
+        const target = appItems.find((x) => x.id === modeVal && x.status === "planned" && !x.deleted);
+        if (target) {
           deductedTitle = `${target.title} (${fmt(target.amount)} → ${fmt(Math.max(0, Number((target.amount - amount).toFixed(2))))})`;
           target.amount = Math.max(0, Number((target.amount - amount).toFixed(2)));
           target.updatedAt = now;
@@ -1644,17 +2356,19 @@
       }
 
       const newId = "tx-" + now + "-" + Math.random().toString(36).slice(2, 6);
-      appState.expenses.push({
+      appItems.push({
         id: newId,
+        kind: "expense",
+        planId: pl.id,
         date,
         title,
         cat,
         payer,
         method,
         amount,
-        status: "paid",
+        status,
         prePaid: false,
-        unplanned: !deductId,
+        unplanned,
         note,
         deleted: false,
         updatedAt: now
@@ -1666,44 +2380,30 @@
       saveState(false, [{
         eventType: "TX_CREATE",
         itemId: newId,
-        summary: `Registrou saída: ${title} (${fmt(amount)})`,
-        details: JSON.stringify({
-          conta: methodLabel(method),
-          categoria: cat,
-          dia: date,
-          tipo: deductId ? "Abatido de previsto" : "Não planejado",
-          abatido: deductedTitle,
-          obs: note
-        })
+        summary: `[${pl.title}] ${status === "planned" ? "Previsto" : "Registrou"}: ${title} (${fmt(amount)})`,
+        details: JSON.stringify({ conta: methodLabel(method), categoria: cat, dia: date, abatido: deductedTitle, obs: note })
       }]);
-      showToast("Saída registrada!");
+      showToast(status === "planned" ? "Previsto adicionado!" : "Saída registrada!");
     });
 
     document.getElementById("edit-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const pl = activePlanObj();
       const id = document.getElementById("ed-id").value;
-      const item = appState.expenses.find((x) => x.id === id);
-      if (!item) return;
+      const item = appItems.find((x) => x.id === id);
+      if (!item || !pl) return;
       const rawAmt = document.getElementById("ed-amount").value.trim().replace(/\./g, "").replace(",", ".");
       const amount = parseFloat(rawAmt);
       if (isNaN(amount) || amount < 0) { showToast("Valor inválido"); return; }
 
       const newTitle = document.getElementById("ed-title").value.trim() || item.title;
-      const newDay = document.getElementById("ed-day").value;
+      const newDay = document.getElementById("ed-day").value.trim() || item.date;
       const newPayer = document.getElementById("ed-payer").value;
       const newMethod = document.getElementById("ed-method").value;
       const newCat = document.getElementById("ed-cat").value;
+      const newStatus = document.getElementById("ed-status").value;
       const newUnplanned = document.getElementById("ed-unplanned").value === "true";
       const newNote = document.getElementById("ed-note").value.trim();
-
-      const changes = [];
-      if (item.title !== newTitle) changes.push(`Descrição: "${item.title}" → "${newTitle}"`);
-      if (Number(item.amount) !== amount) changes.push(`Valor: ${fmt(item.amount)} → ${fmt(amount)}`);
-      if (item.date !== newDay) changes.push(`Dia: ${item.date} → ${newDay}`);
-      if (item.method !== newMethod) changes.push(`Conta: ${methodLabel(item.method)} → ${methodLabel(newMethod)}`);
-      if (item.cat !== newCat) changes.push(`Tipo: ${item.cat} → ${newCat}`);
-      if (Boolean(item.unplanned) !== newUnplanned) changes.push(`Extra: ${item.unplanned ? "Sim" : "Não"} → ${newUnplanned ? "Sim" : "Não"}`);
-      if ((item.note || "") !== newNote) changes.push(`Obs: "${item.note || "-"}" → "${newNote || "-"}"`);
 
       item.title = newTitle;
       item.amount = amount;
@@ -1711,27 +2411,18 @@
       item.payer = newPayer;
       item.method = newMethod;
       item.cat = newCat;
+      item.status = newStatus;
       item.unplanned = newUnplanned;
       item.note = newNote;
       item.updatedAt = Date.now();
 
       document.getElementById("edit-modal").classList.remove("open");
-      saveState(false, [{
-        eventType: "TX_EDIT",
-        itemId: item.id,
-        summary: `Editou: ${item.title}${changes.length ? " • " + changes.join(" | ") : ""}`,
-        details: changes.join(" | ")
-      }]);
+      saveState(false, [{ eventType: "TX_EDIT", itemId: item.id, summary: `[${pl.title}] Editou: ${item.title} (${fmt(item.amount)})` }]);
       showToast("Alteração salva!");
     });
 
-    document.getElementById("close-edit-btn").addEventListener("click", () => {
-      document.getElementById("edit-modal").classList.remove("open");
-    });
-
-    document.getElementById("close-lightbox-btn").addEventListener("click", () => {
-      document.getElementById("lightbox-modal").classList.remove("open");
-    });
+    document.getElementById("close-edit-btn").addEventListener("click", () => document.getElementById("edit-modal").classList.remove("open"));
+    document.getElementById("close-lightbox-btn").addEventListener("click", () => document.getElementById("lightbox-modal").classList.remove("open"));
     document.getElementById("lightbox-modal").addEventListener("click", (e) => {
       if (e.target.id === "lightbox-modal") e.target.classList.remove("open");
     });
@@ -1740,7 +2431,7 @@
 
     document.getElementById("copy-ai-btn").addEventListener("click", async () => {
       const txt = buildSummaryText();
-      logEvent("COPY_SUMMARY", "Copiou resumo para WhatsApp/IA");
+      logEvent("COPY_SUMMARY", `Copiou resumo: ${activePlanObj()?.title || "plano"}`);
       try {
         await navigator.clipboard.writeText(txt);
         showToast("Resumo copiado!");
@@ -1750,13 +2441,13 @@
     });
 
     document.getElementById("export-json-btn").addEventListener("click", async () => {
-      const payload = JSON.stringify({ ...appState, resumo: computeTotals() }, null, 2);
-      const name = "paraty_gastos_casal.json";
-      logEvent("EXPORT_JSON", "Exportou backup JSON dos gastos");
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), items: appItems }, null, 2);
+      const name = "nossos_planos_backup.json";
+      logEvent("EXPORT_JSON", "Exportou backup JSON completo dos planos");
       try {
         const file = new File([payload], name, { type: "application/json" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: "Gastos Paraty 2027" });
+          await navigator.share({ files: [file], title: "Nossos Planos — Backup" });
           return;
         }
       } catch (e) {}
@@ -1765,7 +2456,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = name;
       a.click();
-      URL.revokeObjectURL(a.href);
       showToast("JSON exportado!");
     });
 
@@ -1776,21 +2466,19 @@
       document.getElementById("sync-modal").classList.add("open");
       logEvent("OPEN_SYNC_MODAL", "Abriu configurações de Tempo Real");
     });
-    document.getElementById("close-sync-btn").addEventListener("click", () => {
-      document.getElementById("sync-modal").classList.remove("open");
-    });
+    document.getElementById("close-sync-btn").addEventListener("click", () => document.getElementById("sync-modal").classList.remove("open"));
     document.getElementById("save-sync-btn").addEventListener("click", () => {
       const w = document.getElementById("cfg-worker").value.trim();
       const p = document.getElementById("cfg-pin").value.trim();
-      if (w) localStorage.setItem("paraty_worker_url", w); else localStorage.removeItem("paraty_worker_url");
+      if (w) localStorage.setItem("planos_worker_url", w); else localStorage.removeItem("planos_worker_url");
       if (p) {
-        localStorage.setItem("paraty_worker_pin", p);
-        if (sessionAutoPin && p !== sessionAutoPin) localStorage.setItem("paraty_worker_pin_custom", "1");
-        else localStorage.removeItem("paraty_worker_pin_custom");
+        localStorage.setItem("planos_worker_pin", p);
+        if (sessionAutoPin && p !== sessionAutoPin) localStorage.setItem("planos_worker_pin_custom", "1");
+        else localStorage.removeItem("planos_worker_pin_custom");
       } else {
-        localStorage.removeItem("paraty_worker_pin");
-        localStorage.removeItem("paraty_worker_pin_custom");
-        if (sessionAutoPin) localStorage.setItem("paraty_worker_pin", sessionAutoPin);
+        localStorage.removeItem("planos_worker_pin");
+        localStorage.removeItem("planos_worker_pin_custom");
+        if (sessionAutoPin) localStorage.setItem("planos_worker_pin", sessionAutoPin);
       }
       document.getElementById("sync-modal").classList.remove("open");
       pullCloud(false, true);
@@ -1798,9 +2486,7 @@
     });
     document.getElementById("pull-now-btn").addEventListener("click", () => pullCloud(false, true));
 
-    document.getElementById("import-json-btn").addEventListener("click", () => {
-      document.getElementById("import-json-file").click();
-    });
+    document.getElementById("import-json-btn").addEventListener("click", () => document.getElementById("import-json-file").click());
     document.getElementById("import-json-file").addEventListener("change", (e) => {
       const f = e.target.files[0];
       if (!f) return;
@@ -1808,9 +2494,9 @@
       r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          if (parsed && Array.isArray(parsed.expenses) && parsed.balances) {
-            appState = { balances: parsed.balances, expenses: parsed.expenses, updatedAt: new Date().toISOString() };
-            saveState(true, [{ eventType: "IMPORT_JSON", summary: "Importou backup JSON manualmente" }]);
+          if (parsed && Array.isArray(parsed.items)) {
+            appItems = parsed.items;
+            saveState(true, [{ eventType: "IMPORT_JSON", summary: "Importou backup JSON completo" }]);
             document.getElementById("sync-modal").classList.remove("open");
             showToast("JSON importado!");
           } else {
@@ -1824,25 +2510,22 @@
     });
 
     document.getElementById("reset-data-btn").addEventListener("click", async () => {
-      if (!confirm("Restaurar os gastos iniciais e apagar lançamentos extras?")) return;
-      const pass = localStorage.getItem("paraty_couple_pass");
+      if (!confirm("Restaurar os planos e lançamentos iniciais padrão?")) return;
+      const pass = localStorage.getItem("planos_couple_pass");
       if (!pass) return;
       const { data: baseData } = await decryptLedger(pass);
-      const nowTs = Date.now();
-      appState = {
-        balances: baseData.balances,
-        expenses: baseData.expenses.map((x, idx) => ({ ...x, updatedAt: nowTs + idx, unplanned: false, deleted: false, note: "" })),
-        updatedAt: new Date().toISOString()
-      };
-      saveState(true, [{ eventType: "RESET_DATA", summary: "Restaurou gastos iniciais padrão" }]);
+      const now = Date.now();
+      appItems = (baseData.seedItems || []).map((x, idx) => ({ ...x, updatedAt: now + idx }));
+      activePlanId = getPlans()[0]?.id || "";
+      saveState(true, [{ eventType: "RESET_DATA", summary: "Restaurou planos e dados padrão" }]);
       document.getElementById("sync-modal").classList.remove("open");
       showToast("Dados restaurados!");
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && appState) {
+      if (!document.hidden && sessionAesKey) {
         pullCloud(true, true);
-        logEvent("APP_RESUME", `Voltou para o app na aba ${tabLabel(activeTab)}`);
+        logEvent("APP_RESUME", `Voltou para o app (${tabLabel(activeTab)})`);
       }
     });
 
@@ -1852,13 +2535,14 @@
         try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
       }
       const params = new URLSearchParams(window.location.search);
-      if (params.get("sync")) localStorage.setItem("paraty_worker_url", params.get("sync"));
-      const savedPass = localStorage.getItem("paraty_couple_pass");
+      if (params.get("sync")) localStorage.setItem("planos_worker_url", params.get("sync"));
+      const savedPass = localStorage.getItem("planos_couple_pass") || localStorage.getItem("paraty_couple_pass");
       if (savedPass) {
         try { await unlockWithPass(savedPass); } catch (e) {
+          localStorage.removeItem("planos_couple_pass");
           localStorage.removeItem("paraty_couple_pass");
-          localStorage.removeItem("paraty_device_actor");
-          if (!localStorage.getItem("paraty_worker_pin_custom")) localStorage.removeItem("paraty_worker_pin");
+          localStorage.removeItem("planos_device_actor");
+          if (!localStorage.getItem("planos_worker_pin_custom")) localStorage.removeItem("planos_worker_pin");
         }
       }
     })();
